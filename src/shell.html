@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Store Sim 3D prototype</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1d22;font:13px/1.35 system-ui,Arial,sans-serif;color:#eee}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.p{position:fixed;z-index:5;background:rgba(10,12,16,.78);border-radius:6px;padding:7px 9px;pointer-events:auto}
+#task{left:8px;top:8px;width:290px;max-height:60vh;overflow:auto}
+#task h3{margin:0 0 4px;font-size:14px;color:#ffd34d}
+#task .ln{cursor:pointer;padding:1px 3px;border-radius:3px}#task .ln.sel{background:#3a4a6a}#task .ln.done{opacity:.4;text-decoration:line-through}
+#look{left:50%;bottom:12px;transform:translateX(-50%);text-align:center;min-width:260px;max-width:70vw}
+#msg{left:50%;top:14px;transform:translateX(-50%);color:#9fe;display:none;max-width:60vw;text-align:center}
+#msg.bad{color:#ff9a8a}
+#mini{right:8px;top:8px;padding:4px}
+#opts{right:8px;bottom:8px}#opts button,#task button{font:12px system-ui;margin:2px;padding:4px 7px;border:0;border-radius:4px;background:#3a4256;color:#fff;cursor:pointer}
+#opts button.on{background:#2c7a4b}
+#xh{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border:2px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:none}
+#touch{position:fixed;z-index:6;left:10px;bottom:60px;display:none}#touch button{width:52px;height:52px;margin:2px;font-size:20px;border:0;border-radius:8px;background:rgba(60,70,90,.75);color:#fff}
+#tAct{position:fixed;z-index:6;right:14px;bottom:110px;display:none;width:70px;height:70px;border-radius:50%;border:0;background:rgba(40,120,80,.85);color:#fff;font-size:22px}
+#start{position:fixed;inset:0;background:rgba(10,12,16,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;z-index:9}
+#start button{font-size:16px;padding:10px 18px;margin:6px;border:0;border-radius:6px;background:#2c7a4b;color:#fff;cursor:pointer}
+#start p{max-width:560px;color:#bbb}
+.k{display:inline-block;background:#333;border-radius:3px;padding:0 4px;font-family:monospace}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="xh"></div>
+<div id="task" class="p"></div>
+<div id="look" class="p">Click the view to look around</div>
+<div id="msg" class="p"></div>
+<div id="mini" class="p"><canvas id="mm" width="114" height="210"></canvas></div>
+<div id="opts" class="p"><button id="oLow">Low quality</button><button id="oDrag">Drag-look</button><button id="oTouch">Touch pad</button><button id="oNew">New rolltainer</button><button id="oReset">Reset 3D save</button></div>
+<div id="touch"><div><button data-k="tl">⟲</button><button data-k="f">▲</button><button data-k="tr">⟳</button></div><div><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div></div>
+<button id="tAct">E</button>
+<div id="start"><h2>Store Sim 3D — prototype</h2>
+<p>Walk the store and work a rolltainer. <span class="k">WASD</span>/<span class="k">arrows</span> move (←/→ turn), mouse look,
+<span class="k">E</span> or click = grab / take / place, <span class="k">1-9</span> pick a line, <span class="k">F</span> finish without breaking down boxes, <span class="k">Esc</span> release mouse.</p>
+<button id="go">Enter store</button><p id="glNote"></p></div>
+<!--SCRIPTS-->
+</body></html>

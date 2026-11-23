@@ -1,0 +1,48 @@
+{
+  "schema": "lcd.galaxy-validation-poses/1",
+  "coordinateConvention": {
+    "position": "STORE3D.teleport(x, y, yaw, pitch): floor-plan x/y in feet",
+    "yaw": "radians; yaw 0 faces toward +y, increasing yaw turns toward -x",
+    "pitch": "radians; 0 is level, positive looks upward, negative looks downward",
+    "top": "when true, enter the project's roof cutaway/orbit view after teleporting"
+  },
+  "provenance": "Provisional positions are adapted from tests/smoke_layout.py and tests/audit_merch.py because the approved Galaxy Mode Master Plan was not present in the project, local Codex documents, or connected Drive at capture-harness creation time.",
+  "views": [
+    {
+      "id": "vertical_galaxy",
+      "description": "Looking nearly vertically up at the selected sky from above the roof line, reached through the STORE3D flight debug hook.",
+      "source": "Derived from the documented central aisle pose in tests/smoke_layout.py; the temporary flight altitude clears the interior ceiling.",
+      "pose": {"x": 43.25, "y": 29.0, "yaw": 0.0, "pitch": 1.52, "flightAltitude": 18.0, "top": false}
+    },
+    {
+      "id": "main_sales_floor_aisles",
+      "description": "Main sales-floor aisle view from the established central aisle test position.",
+      "source": "tests/smoke_layout.py: STORE3D.teleport(43.25, 29, 0, 0).",
+      "pose": {"x": 43.25, "y": 29.0, "yaw": 0.0, "pitch": 0.0, "top": false}
+    },
+    {
+      "id": "front_entrance",
+      "description": "Facing inward from the center of the front entrance.",
+      "source": "tests/smoke_layout.py: STORE3D.teleport(43.25, 1.5, 0.05, 0).",
+      "pose": {"x": 43.25, "y": 1.5, "yaw": 0.05, "pitch": 0.0, "top": false}
+    },
+    {
+      "id": "merchandise_close_up",
+      "description": "Close view of the G10 east-side cat-food merchandise run.",
+      "source": "tests/audit_merch.py: STORE3D.teleport(71.9, 44, Math.PI/2-0.3, -0.08).",
+      "pose": {"x": 71.9, "y": 44.0, "yaw": 1.2707963268, "pitch": -0.08, "top": false}
+    },
+    {
+      "id": "floor_reflections",
+      "description": "Near-vertical downward view that keeps the sales-floor surface in the foreground for reflection review.",
+      "source": "Derived from the established I1 sales-floor pose in tests/audit_merch.py; steep downward pitch added for floor coverage.",
+      "pose": {"x": 54.5, "y": 20.3, "yaw": 0.0, "pitch": -1.2, "top": false}
+    },
+    {
+      "id": "distant_walls_architectural_cutaway",
+      "description": "High oblique architectural cutaway showing distant walls and store layout.",
+      "source": "tests/smoke_layout.py uses the same floor-plan center before plan/cutaway inspection; top mode exposes the shell cutaway.",
+      "pose": {"x": 52.0, "y": 24.0, "yaw": 0.0, "pitch": 0.0, "top": true}
+    }
+  ]
+}

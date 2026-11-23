@@ -1,0 +1,86 @@
+{
+  "schema": "lcd.world.edits/1",
+  "baseRevision": 1,
+  "ops": [
+    {
+      "op": "set",
+      "path": [
+        "misc",
+        "safe",
+        "height_in"
+      ],
+      "value": 66
+    },
+    {
+      "op": "set",
+      "path": [
+        "misc",
+        "safe",
+        "label"
+      ],
+      "value": "Photo Drop Box / Upload Kiosk"
+    },
+    {
+      "op": "set",
+      "path": [
+        "misc",
+        "safe",
+        "box"
+      ],
+      "value": [
+        35.16,
+        7.4,
+        36.84,
+        9
+      ]
+    },
+    {
+      "op": "delete",
+      "path": [
+        "misc",
+        "hershey"
+      ]
+    },
+    {
+      "op": "set",
+      "path": [
+        "overrides",
+        "floor",
+        "mat"
+      ],
+      "value": {
+        "map": "/assets/materials/asphalt/color.jpg",
+        "normal": "/assets/materials/asphalt/normal.jpg",
+        "rmap": "/assets/materials/asphalt/roughness.jpg"
+      }
+    },
+    {
+      "op": "set",
+      "path": [
+        "overrides",
+        "sh",
+        "mats"
+      ],
+      "value": {
+        "body": {
+          "map": "/assets/materials/loose-change-kiosk/color.jpg"
+        }
+      }
+    },
+    {
+      "op": "set",
+      "path": [
+        "overrides",
+        "tier2",
+        "mats"
+      ],
+      "value": {
+        "body": {
+          "map": "/assets/materials/shelf-metal/color.jpg",
+          "normal": "/assets/materials/shelf-metal/normal.jpg",
+          "rmap": "/assets/materials/shelf-metal/roughness.jpg"
+        }
+      }
+    }
+  ]
+}

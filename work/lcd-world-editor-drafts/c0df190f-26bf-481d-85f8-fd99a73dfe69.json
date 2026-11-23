@@ -1,0 +1,234 @@
+{
+  "schema": "lcd.world.drafts/1",
+  "id": "c0df190f-26bf-481d-85f8-fd99a73dfe69",
+  "createdAt": "2026-11-19T19:15:47.207973+00:00",
+  "versions": [
+    {
+      "revision": 1,
+      "savedAt": "2026-11-19T19:15:47.207973+00:00",
+      "ops": [
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "height_in"
+          ],
+          "value": 66
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "label"
+          ],
+          "value": "Photo Drop Box / Upload Kiosk"
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "box"
+          ],
+          "value": [
+            35.1,
+            7.4,
+            36.9,
+            9
+          ]
+        },
+        {
+          "op": "delete",
+          "path": [
+            "misc",
+            "hershey"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "savedAt": "2026-11-20T14:47:43.247066+00:00",
+      "ops": [
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "height_in"
+          ],
+          "value": 66
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "label"
+          ],
+          "value": "Photo Drop Box / Upload Kiosk"
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "box"
+          ],
+          "value": [
+            35.16,
+            7.4,
+            36.84,
+            9
+          ]
+        },
+        {
+          "op": "delete",
+          "path": [
+            "misc",
+            "hershey"
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "overrides",
+            "sh",
+            "mats"
+          ],
+          "value": {
+            "body": {
+              "map": "/assets/materials/asphalt/color.jpg",
+              "normal": "/assets/materials/asphalt/normal.jpg",
+              "rmap": "/assets/materials/asphalt/roughness.jpg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "savedAt": "2026-11-20T15:48:28.251907+00:00",
+      "ops": [
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "height_in"
+          ],
+          "value": 66
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "label"
+          ],
+          "value": "Photo Drop Box / Upload Kiosk"
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "box"
+          ],
+          "value": [
+            35.16,
+            7.4,
+            36.84,
+            9
+          ]
+        },
+        {
+          "op": "delete",
+          "path": [
+            "misc",
+            "hershey"
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "overrides",
+            "sh",
+            "mats"
+          ],
+          "value": {
+            "body": {
+              "map": "/assets/materials/shelf-metal/color.jpg",
+              "normal": "/assets/materials/shelf-metal/normal.jpg",
+              "rmap": "/assets/materials/shelf-metal/roughness.jpg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "savedAt": "2026-11-20T16:17:35.265071+00:00",
+      "ops": [
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "height_in"
+          ],
+          "value": 66
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "label"
+          ],
+          "value": "Photo Drop Box / Upload Kiosk"
+        },
+        {
+          "op": "set",
+          "path": [
+            "misc",
+            "safe",
+            "box"
+          ],
+          "value": [
+            35.16,
+            7.4,
+            36.84,
+            9
+          ]
+        },
+        {
+          "op": "delete",
+          "path": [
+            "misc",
+            "hershey"
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "overrides",
+            "sh",
+            "mats"
+          ],
+          "value": {
+            "body": {
+              "map": "/assets/materials/loose-change-kiosk/color.jpg"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "title": "Store layout review",
+  "baseRevision": 1,
+  "updatedAt": "2026-11-20T16:17:35.265071+00:00",
+  "revision": 4
+}

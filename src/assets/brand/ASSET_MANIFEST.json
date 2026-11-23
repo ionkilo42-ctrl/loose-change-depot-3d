@@ -1,0 +1,42 @@
+{
+  "icon_192.png": {
+    "sha256": "e7f65ec92ec10d03dbe139fd083ea59eaa179a7ec97d22bd16ac66a7c2d9fe36",
+    "size_bytes": 14815
+  },
+  "icon_180.png": {
+    "sha256": "1d95e39f47021db0e9e02cb01283ac42e411e978925e3c348848b0ddf30bab18",
+    "size_bytes": 13458
+  },
+  "icon_48.png": {
+    "sha256": "ef30d4813b4dd10f4a86cc6bee21ab4351a1671f4e8bdd9aa0dc874f86eb1a74",
+    "size_bytes": 2431
+  },
+  "lockup_original_crop.png": {
+    "sha256": "5e89d93fcef816429a97614a26e0dd93d83f65b312800776bda2b99e37662867",
+    "size_bytes": 60239
+  },
+  "monogram_from_original_gif.png": {
+    "sha256": "5477147aa09f5a4e071211f1f24daf1be0339a262567629985561b162973940a",
+    "size_bytes": 19566
+  },
+  "icon_16.png": {
+    "sha256": "c914fb4a7c46eecb6cf14533cf7012810418dc84f2e9bc0d523202869a046c2c",
+    "size_bytes": 585
+  },
+  "loose_change_depot_brand_intro.gif": {
+    "sha256": "16d15774cd75661567ea02d498b145270375a35626be24ce8654ac5e13a568ae",
+    "size_bytes": 170575
+  },
+  "loose_change_depot_static_lockup.png": {
+    "sha256": "dc65a0e50bc6621968d55b7195b1b5f80fc730663585b834d03ff5f104fe6de3",
+    "size_bytes": 60620
+  },
+  "icon_32.png": {
+    "sha256": "21d54ce0358657d733f35683924fc3765f665ad8c5fa7d6d789cecaf1fc5c5d5",
+    "size_bytes": 1477
+  },
+  "icon_512.png": {
+    "sha256": "664f7d780146cce13a466316aef3c5a372378379089550031853a3c84a76bb32",
+    "size_bytes": 67616
+  }
+}

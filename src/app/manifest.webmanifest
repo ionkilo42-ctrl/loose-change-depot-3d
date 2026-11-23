@@ -1,0 +1,16 @@
+{
+  "name": "Loose Change Depot",
+  "short_name": "Loose Change",
+  "description": "Private store simulator for Loose Change Depot Store 23073.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "/app/icons/icon-lc-v3-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-lc-v3-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

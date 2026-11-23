@@ -1,0 +1,772 @@
+/* Loose Change Depot app UI (dock, bay card, editor, preview, menu). Same look on desktop and phone. */
+:root{--lcd-bg:rgba(17,19,24,.80);--lcd-bg2:rgba(255,255,255,.06);--lcd-line:rgba(255,255,255,.10);--lcd-text:#f3f4f6;--lcd-mute:#a3a8b3;--lcd-acc:#FDDE07;--lcd-acc-ink:#15130a;--lcd-ok:#4ade80;--lcd-err:#f87171;--lcd-r:16px;
+  --lcd-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;--lcd-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.lcdUi,.lcdUi *{box-sizing:border-box}
+.lcdUi,#lcdToast{font-family:var(--lcd-font);color:var(--lcd-text);-webkit-font-smoothing:antialiased}
+.lcdGlass{background:var(--lcd-bg);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--lcd-line);border-radius:var(--lcd-r);box-shadow:0 18px 50px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.04) inset}
+.lcdI{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lcdHiddenInput{position:fixed;left:-9999px;width:1px;height:1px;opacity:0}
+/* buttons */
+.lcdBtn,.lcdItem,.lcdIconBtn,.lcdTextBtn,.lcdSeg button{font:600 14px/1 var(--lcd-font);color:var(--lcd-text);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s,border-color .15s,opacity .15s}
+.lcdBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--lcd-line);background:var(--lcd-bg2)}
+.lcdBtn:hover{background:rgba(255,255,255,.11)}.lcdBtn:active{transform:scale(.97)}.lcdBtn:disabled{opacity:.5;cursor:default}
+.lcdPrimary{background:var(--lcd-acc)!important;color:var(--lcd-acc-ink)!important;border-color:transparent!important}.lcdPrimary:hover{background:#FDDE07!important}
+.lcdGhost{background:transparent}.lcdDanger{color:#fca5a5}.lcdSm{min-height:32px;padding:0 11px;font-size:13px;border-radius:10px}.lcdWide{width:100%}
+.lcdIconBtn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:1px solid transparent;background:transparent;flex:none}
+.lcdIconBtn:hover{background:var(--lcd-bg2);border-color:var(--lcd-line)}
+.lcdTextBtn{background:none;border:0;color:var(--lcd-mute);padding:8px}.lcdTextBtn:hover{color:var(--lcd-text)}
+.lcdChip{display:inline-block;font:700 15px/1 var(--lcd-mono);letter-spacing:.02em;color:var(--lcd-acc);background:rgba(253,222,7,.10);border:1px solid rgba(253,222,7,.28);padding:6px 9px;border-radius:8px}.lcdChip.sm{font-size:12px;padding:4px 7px}
+.lcdSmall{font-size:12.5px;color:var(--lcd-mute);margin:0;line-height:1.45}.lcdP{margin:0;font-size:14px;line-height:1.5;color:#d6d9df}
+.lcdLayerToggle{margin:0 0 8px}
+.lcdInput{font:15px var(--lcd-font);color:var(--lcd-text);background:rgba(0,0,0,.28);border:1px solid var(--lcd-line);border-radius:10px;padding:10px 12px;min-height:40px;width:100%;outline:none}
+.lcdInput:focus{border-color:rgba(253,222,7,.6)}
+.lcdRow2{display:flex;gap:8px}.lcdRow2>*{flex:1 1 0;min-width:0}.lcdRow3{display:flex;gap:4px;justify-content:center}.lcdCol{display:flex;flex-direction:column;gap:8px}
+.lcdCheck{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#d6d9df;cursor:pointer;padding:6px 2px}.lcdCheck input{width:18px;height:18px;accent-color:var(--lcd-acc);flex:none}
+.lcdField{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--lcd-mute)}
+/* dock */
+#lcdDock{position:fixed;z-index:var(--z-menu);left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;background:var(--lcd-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--lcd-line);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+#lcdDock .lcdDockBrand{display:block;flex:none;width:36px;height:36px;object-fit:contain;border-radius:7px;background:#000}
+#lcdDock .lcdBtn{border-color:transparent;background:transparent;min-height:40px}#lcdDock .lcdBtn:hover{background:var(--lcd-bg2)}
+#lcdDock .lcdDockCam{background:var(--lcd-acc);color:var(--lcd-acc-ink)}#lcdDock .lcdDockCam:hover{background:#FDDE07}
+#lcdDock .lcdHint{font-size:12px;color:var(--lcd-mute);padding:0 10px 0 6px;white-space:nowrap}
+body.lcdTouch #lcdDock{left:auto;right:calc(10px + env(safe-area-inset-right));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:6px;border-radius:20px}
+body.lcdTouch #lcdDock .lcdBtn{flex-direction:column;gap:4px;width:64px;min-height:60px;padding:6px 4px;font-size:11px}
+body.lcdTouch #lcdDock .lcdI{width:22px;height:22px}
+/* Copy mode stays visible while the player walks to the destination bay. */
+#lcdCopyMode{position:fixed;z-index:var(--z-menu);left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:min(680px,calc(100vw - 20px));padding:8px 10px 8px 14px;pointer-events:auto}
+#lcdCopyMode>.lcdI{color:var(--lcd-acc);width:20px;height:20px}
+#lcdCopyMode .lcdCopyModeText{font-size:13px;line-height:1.35;color:#f3f4f6}
+#lcdCopyMode .lcdCopyModeCancel{flex:none;min-height:34px;padding:0 9px;font-size:12px}
+@media (max-width:760px){#lcdCopyMode{top:calc(56px + env(safe-area-inset-top));gap:7px;padding:7px 8px;max-width:calc(100vw - 16px)}#lcdCopyMode .lcdCopyModeText{font-size:11.5px}#lcdCopyMode .lcdCopyModeCancel{min-height:34px;padding:0 7px}}
+/* bay card */
+#lcdCard{position:fixed;z-index:var(--z-sheet);top:16px;right:16px;width:320px;max-height:calc(100vh - 110px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;animation:lcdIn .18s ease-out}
+@keyframes lcdIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.lcdCardHead{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}.lcdCardHead>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.lcdLoc{font-size:13px;color:#d6d9df;line-height:1.35}.lcdStatus{font-size:12.5px;color:var(--lcd-mute)}.lcdTech{font:11.5px var(--lcd-mono);color:#8b93a1;word-break:break-all}
+.lcdThumb{position:relative;width:100%;max-height:300px;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 10px,transparent 10px 20px),#1b1e25;border:1px solid var(--lcd-line);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.lcdThumb:not(.wide){width:auto;height:240px;max-width:100%}
+.lcdThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lcdThumbEmpty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#6b7280;font-size:12px}.lcdThumbEmpty .lcdI{width:26px;height:26px}
+.lcdDropHint{font-size:12px;color:var(--lcd-mute);text-align:center;margin-top:-4px}
+.lcdHist{display:flex;flex-direction:column;gap:6px}.lcdHist:empty{display:none}
+.lcdVer,.lcdAudit{display:flex;gap:10px;align-items:center;background:var(--lcd-bg2);border-radius:11px;padding:8px;border:1px solid transparent}
+.lcdVer.cur{border-color:rgba(253,222,7,.45)}.lcdVer img{width:44px;height:58px;object-fit:cover;border-radius:7px;background:#000}
+.lcdVer>div,.lcdAudit>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--lcd-mute)}.lcdVer b,.lcdAudit b{color:var(--lcd-text);font-size:13px}
+.lcdVer em{color:var(--lcd-acc);font-size:12px;font-style:normal}
+.lcdAudit{flex-wrap:wrap}.lcdThumbs{display:flex;align-items:center;gap:6px}.lcdThumbs img{width:36px;height:48px;object-fit:cover;border-radius:5px}.lcdThumbs i{font-size:11px;color:#7b8190}
+.lcdPresetTitle{margin-top:8px}.lcdPreset img{object-fit:contain}.lcdPreset .lcdBtn{flex:none}.lcdAuditActions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;width:100%}
+.lcdPhotoAgeSummary{margin:0;line-height:1.5}.lcdPhotoAgeRows{gap:8px}.lcdPhotoAgeRow{align-items:center}.lcdPhotoAgeRow img{width:52px;height:68px;flex:none}.lcdPhotoAgeRow .lcdPhotoAgeAge{color:var(--lcd-acc);font-weight:700}.lcdPhotoAgeRow .lcdPhotoAgeLocation{font-size:11px}.lcdPhotoAgeRow .lcdBtn{flex:none;min-height:44px}
+/* drop veil */
+#lcdDrop{position:fixed;inset:0;z-index:var(--z-dialog);display:flex;align-items:center;justify-content:center;background:rgba(10,11,14,.45);backdrop-filter:blur(3px);pointer-events:none;animation:lcdIn .12s}
+#lcdDrop>div{display:flex;align-items:center;gap:12px;padding:22px 28px;border:2px dashed var(--lcd-acc);border-radius:20px;background:rgba(17,19,24,.85);font-size:17px}#lcdDrop .lcdI{width:26px;height:26px;color:var(--lcd-acc)}
+/* editor */
+#lcdEditor{position:fixed;inset:0;z-index:var(--z-dialog);display:flex;align-items:center;justify-content:center;background:rgba(6,7,9,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:lcdIn .15s}
+.lcdEdBox{width:min(980px,calc(100vw - 32px));height:min(720px,calc(100vh - 32px));display:flex;flex-direction:column;overflow:hidden;background:rgba(17,19,24,.94)}
+.lcdEdTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--lcd-line)}
+.lcdEdTitle{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px}.lcdEdTitle b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcdStageWrap{flex:1;min-height:0;position:relative;background:#0b0c0f}
+.lcdStage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}.lcdStage:active{cursor:grabbing}
+.lcdEdTools{padding:10px 12px;border-top:1px solid var(--lcd-line);display:flex;flex-direction:column;gap:8px}
+.lcdToolRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lcdRange{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--lcd-mute);flex:1 1 240px;min-width:200px;padding:0 8px}
+.lcdRange input{flex:1;accent-color:var(--lcd-acc);height:24px;min-width:80px}.lcdRange output{font:12px var(--lcd-mono);color:var(--lcd-text);width:46px;text-align:right}
+.lcdSeg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--lcd-line);border-radius:11px;padding:3px}
+.lcdSeg button{border:0;background:transparent;padding:8px 12px;border-radius:8px;color:var(--lcd-mute);font-size:13px}.lcdSeg button.on{background:rgba(255,255,255,.12);color:var(--lcd-text)}
+.lcdAdv{border-top:1px solid var(--lcd-line);padding-top:6px}.lcdAdv summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--lcd-mute);padding:6px 2px;list-style:none}.lcdAdv summary::-webkit-details-marker{display:none}
+.lcdAdv[open] summary{color:var(--lcd-text)}.lcdAdv .lcdRange{padding:4px 2px}
+/* preview bar */
+#lcdPreview{position:fixed;z-index:var(--z-dialog);left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:10px;animation:lcdIn .18s}
+#lcdPreview img{width:54px;height:72px;object-fit:contain;border-radius:9px;background:#111;flex:none}
+.lcdPvText{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.lcdPvText b{font-size:14px}.lcdPvText .lcdInput{min-height:34px;padding:6px 10px;font-size:13px}
+.lcdPvBtns{display:flex;gap:6px;flex:none}
+#lcdQuickUpload{position:fixed;inset:0;z-index:var(--z-dialog);display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(6,7,9,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lcdQuickCard{display:flex;align-items:center;gap:14px;width:min(460px,100%);padding:16px;animation:lcdIn .15s}
+.lcdQuickImage{width:88px;height:112px;flex:none;object-fit:contain;border-radius:10px;background:#0b0c0f}
+.lcdQuickBody{display:flex;flex:1;flex-direction:column;gap:7px;min-width:0}.lcdQuickBody>b{font-size:15px}.lcdQuickStatus{font-weight:600}
+.lcdQuickSpinner{width:18px;height:18px;flex:none;border:2px solid rgba(255,255,255,.24);border-top-color:var(--lcd-acc);border-radius:50%;animation:lcdQuickSpin .8s linear infinite}
+@keyframes lcdQuickSpin{to{transform:rotate(360deg)}}
+.lcdQuickActions{display:flex;flex-wrap:wrap;gap:6px}.lcdQuickActions .lcdBtn{min-height:44px}
+#lcdQuickUpload.lcdPhotoChoice{align-items:flex-end;padding-bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(3,5,8,.06);backdrop-filter:none;-webkit-backdrop-filter:none}
+#lcdQuickUpload.lcdPhotoChoice .lcdPhotoCard{width:min(520px,100%);flex-direction:column;align-items:center;text-align:center;padding:14px}
+#lcdQuickUpload.lcdPhotoChoice .lcdQuickBody{align-items:center;text-align:center}
+#lcdQuickUpload.lcdPhotoChoice .lcdQuickActions{justify-content:center}
+body.lcdPhotoMode #hud,body.lcdPhotoMode #mbtns,body.lcdPhotoMode #mviews,body.lcdPhotoMode #mMenu,body.lcdPhotoMode #touch,body.lcdPhotoMode #joy,body.lcdPhotoMode #lookpad,body.lcdPhotoMode #lcdDock,body.lcdPhotoMode #lcdSnd,body.lcdPhotoMode #hudRestore,body.lcdPhotoMode #coach,body.lcdPhotoMode #freightStatus,body.lcdPhotoMode #oToggle,body.lcdPhotoMode #opts{display:none!important;pointer-events:none!important}
+body.lcdApp:has(#lcdPreview) #lcdDock,body.lcdApp:has(#lcdEditor) #lcdDock,body.lcdApp:has(#lcdQuickUpload) #lcdDock{opacity:0;pointer-events:none}
+/* menu / panels */
+#lcdPanel{position:fixed;z-index:var(--z-panel);top:16px;right:16px;width:380px;max-height:calc(100vh - 32px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;animation:lcdIn .18s}
+.lcdPanelTitle{flex:1;font-size:16px;padding-top:9px}
+.lcdItem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:44px;padding:0 12px;border-radius:11px;border:0;background:transparent;font-weight:500}.lcdItem:hover{background:var(--lcd-bg2)}.lcdItem span{flex:1}
+.lcdMenuGroups{gap:12px}.lcdMenuSection{display:flex;flex-direction:column;gap:3px}.lcdMenuHeading{margin:0;padding:3px 10px;color:var(--lcd-mute);font:700 11px/1.2 var(--lcd-font);text-transform:uppercase;letter-spacing:.08em}
+.lcdMenuDisclosure{border:1px solid var(--lcd-line);border-radius:12px;overflow:hidden}.lcdMenuDisclosure>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;list-style:none;cursor:pointer}.lcdMenuDisclosureBody{padding:0 6px 6px}
+.lcdBadge{font:700 11px var(--lcd-font);font-style:normal;background:var(--lcd-acc);color:var(--lcd-acc-ink);border-radius:999px;padding:3px 7px}
+.lcdWho{display:flex;align-items:center;gap:12px;padding:6px 4px 10px;border-bottom:1px solid var(--lcd-line)}.lcdWho>div{display:flex;flex-direction:column;gap:2px}.lcdWho span:not(.lcdAvatar){font-size:12.5px;color:var(--lcd-mute)}
+.lcdAvatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FDDE07,#f59e0b);color:#1a1405;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+/* toast */
+#lcdToast{position:fixed;z-index:var(--z-toast,2147483647);left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-16px);opacity:0;transition:opacity .2s,transform .2s;display:flex;align-items:center;gap:10px;background:rgba(17,19,24,.92);backdrop-filter:blur(14px);border:1px solid var(--lcd-line);padding:10px 16px;border-radius:14px;font:600 14px var(--lcd-font);max-width:min(92vw,520px);pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#lcdToast.on{opacity:1;transform:translate(-50%,0)}#lcdToast .lcdI{color:var(--lcd-acc)}#lcdToast.ok .lcdI{color:var(--lcd-ok)}#lcdToast.err .lcdI{color:var(--lcd-err)}
+/* start screen: short instructions */
+body.lcdApp:not(.mobile) #start>p:not(#glNote){display:none!important}
+body.lcdApp:not(.mobile) #start h2::after{content:"Walk to a bay, click or tap it, then replace its photo.";display:block;font:400 15px var(--lcd-font);color:#c9ccd3;margin-top:10px}
+/* Layers: see the LCD LAYER SCALE block in shell3d.html (the old shared 2147483646 override, which tied the toast with the cards and put them above settings, is gone). The photo flow (card, preview, menu, editor) stays above the portrait rotate gate because the gate sits at --z-gate-rotate, below --z-sheet. Phones: essentials only on screen */
+body.mobile:not(.lcdMore) #mini,body.mobile #coach,body.mobile #mMenu,body.mobile:not(.lcdMore) #mCrouch,body.mobile:not(.lcdMore) #mZoom,body.mobile:not(.lcdMore) #mRun{display:none!important}
+body.mobile:not(.lcdFlyControl) #mFly{display:none!important}
+body.mobile:not(.lcdMore) #mbtns{grid-template-columns:54px!important}body.mobile:not(.lcdMore).lcdFlyControl #mbtns{grid-template-columns:repeat(2,54px)!important}
+body.mobile #hud{box-sizing:border-box;line-height:1.15;height:auto;min-height:46px;overflow:visible;font-size:clamp(10px,1.8vw,13px);padding:5px 7px;max-width:min(58vw,430px);opacity:1}
+body.mobile #hud .lcdHudMark{width:38px;height:38px;max-width:38px;object-fit:contain}
+@media (max-width:760px),(max-height:520px){
+  #lcdCard,#lcdPanel{top:auto;right:auto;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100vw);max-height:86vh;border-radius:20px 20px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));animation:lcdUp .2s ease-out}
+  @keyframes lcdUp{from{transform:translate(-50%,24px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+  .lcdEdBox{width:100vw;height:100vh;height:100dvh;border-radius:0;border:0}
+  #lcdEditor{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#0b0c0f}
+  .lcdEdTop .lcdBtn span{display:none}.lcdEdTop .lcdPrimary span{display:inline}
+  .lcdThumb:not(.wide){height:180px}
+  #lcdPreview{bottom:calc(8px + env(safe-area-inset-bottom));flex-wrap:wrap}.lcdPvBtns{width:100%}.lcdPvBtns>*{flex:1}
+  .lcdQuickCard{gap:10px;padding:12px}.lcdQuickImage{width:54px;height:72px}.lcdQuickActions{width:100%}.lcdQuickActions .lcdBtn{flex:1}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #lcdCard,#lcdPanel{left:auto;right:calc(84px + env(safe-area-inset-right));bottom:0;transform:none;width:340px;max-height:92vh;animation:lcdIn .18s}
+  .lcdThumb:not(.wide){height:130px}.lcdThumb{max-height:150px}
+  .lcdEdBox{flex-direction:row;flex-wrap:wrap}.lcdEdTop{width:100%;padding:6px 10px}.lcdStageWrap{flex:1 1 auto;height:calc(100% - 52px)}
+  .lcdEdTools{width:290px;height:calc(100% - 52px);overflow:auto;border-top:0;border-left:1px solid var(--lcd-line)}
+  #lcdPreview{width:min(620px,calc(100vw - 110px));left:calc(50% - 40px);flex-wrap:nowrap}.lcdPvBtns{width:auto}
+}
+/* One menu: the store's old "Menu ▴" toggle is reached through the app Menu -> Advanced settings -> Views, quality and movement. */
+body.lcdApp #oToggle{display:none!important}
+body.lcdApp.lcdOptsOpen #oToggle{display:inline-block!important}
+/* ---------- phone menu: right-side drawer (landscape) / bottom sheet (portrait) ----------
+   Landscape iPhone visible areas are only ~330-430px tall (Safari bars included), so a full-height side drawer
+   (header fixed, rows scroll inside) uses the space best; the 3D view stays visible on the left. */
+.lcdPanelBody{display:flex;flex-direction:column;gap:12px}
+.lcdChev{width:16px;height:16px;transform:rotate(180deg);opacity:.45}
+#lcdScrim{position:fixed;inset:0;z-index:var(--z-backdrop);background:rgba(6,7,9,.42);touch-action:none;animation:lcdFade .18s ease-out}
+@keyframes lcdFade{from{opacity:0}to{opacity:1}}
+@keyframes lcdSide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+html:has(body.lcdMenuOpen),body.lcdMenuOpen{overflow:hidden;overscroll-behavior:none}
+body.lcdMenuOpen #joy,body.lcdMenuOpen #lookpad,body.lcdMenuOpen #mbtns,body.lcdMenuOpen #mviews,body.lcdMenuOpen #lcdDock,body.lcdMenuOpen #lcdCard{visibility:hidden!important;pointer-events:none!important}
+/* A modal owns input. Disable the renderer, full-screen plan canvas, controls, and non-modal UI beneath it; active panels and backdrops remain interactive. */
+body.lcdModalOpen #c,body.lcdModalOpen #plan,
+body.lcdModalOpen #joy,body.lcdModalOpen #lookpad,body.lcdModalOpen #mbtns,body.lcdModalOpen #mviews,body.lcdModalOpen #mMenu,body.lcdModalOpen #touch,body.lcdModalOpen #lcdSnd,
+body.lcdModalOpen #lcdDock,body.lcdModalOpen #opts,body.lcdModalOpen #hudRestore,body.lcdModalOpen #lcdCard,body.lcdModalOpen #radioPanel,body.lcdModalOpen #coach,body.lcdModalOpen #freightStatus{pointer-events:none!important}
+body.lcdTouch #lcdPanel{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;overscroll-behavior:contain}
+body.lcdTouch #lcdPanel .lcdPanelHead{flex:none;align-items:center;gap:4px;padding:6px 6px 6px 10px;border-bottom:1px solid var(--lcd-line)}
+body.lcdTouch #lcdPanel .lcdPanelTitle{padding:0 4px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.lcdTouch #lcdPanel.lcdSub .lcdPanelTitle{padding-left:0}
+body.lcdTouch #lcdPanel .lcdIconBtn{width:44px;height:44px;border-radius:12px}
+body.lcdTouch #lcdPanel .lcdIconBtn .lcdI{width:20px;height:20px}
+body.lcdTouch .lcdPanelBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:8px 8px 10px}
+body.lcdTouch .lcdPanelBody>.lcdCol{gap:2px}
+body.lcdTouch #lcdPanel .lcdItem{min-height:46px;font-size:15px;padding:0 10px;gap:12px}
+body.lcdTouch #lcdPanel .lcdItem:active{background:rgba(255,255,255,.10)}
+body.lcdTouch #lcdPanel .lcdWho{padding:4px 6px 10px;margin-bottom:4px}
+body.lcdTouch #lcdPanel .lcdWho b{font-size:14px}
+
+/* Private photo intake: a persistent inbox for large unsorted batches. */
+#lcdPhotoInbox{position:fixed;z-index:var(--z-dialog);inset:12px;margin:auto;width:min(1240px,calc(100vw - 24px));height:min(920px,calc(100dvh - 24px));display:flex;flex-direction:column;overflow:hidden;background:rgba(15,18,22,.97);border:1px solid rgba(253,222,7,.32);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.68)}
+.lcdInboxHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px 12px;border-bottom:1px solid var(--lcd-line);flex:none}.lcdInboxHead>div{min-width:0}.lcdInboxHead h2{margin:3px 0 4px;font-size:24px;line-height:1.1;color:var(--lcd-acc)}.lcdInboxEyebrow{font:700 10px var(--lcd-mono);letter-spacing:.12em;color:#aab0bb}.lcdInboxHead .lcdSmall{max-width:650px}
+.lcdInboxBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.lcdInboxDrop{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;min-height:138px;text-align:center;padding:16px;border:1px dashed rgba(253,222,7,.48);border-radius:15px;background:linear-gradient(120deg,rgba(253,222,7,.075),rgba(255,255,255,.025))}.lcdInboxDrop.isDragging{background:rgba(253,222,7,.17);border-color:var(--lcd-acc)}.lcdInboxDrop>.lcdI{width:28px;height:28px;color:var(--lcd-acc)}.lcdInboxDrop>b{font-size:15px}.lcdInboxDrop>span{max-width:700px;font-size:12px;line-height:1.45;color:var(--lcd-mute)}.lcdInboxDrop .lcdBtn{margin-top:3px;min-height:46px}
+.lcdInboxQueue{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:5px 10px;padding:10px 12px;border:1px solid var(--lcd-line);border-radius:12px;background:rgba(255,255,255,.035)}.lcdInboxQueueStatus{align-self:center;font-variant-numeric:tabular-nums}.lcdInboxQueueErrors{grid-column:1/-1;display:flex;flex-direction:column;gap:5px}.lcdInboxQueueError{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--lcd-line);font-size:12px;color:#ffb3a8}.lcdInboxQueueError>span{overflow-wrap:anywhere}.lcdInboxQueueError .lcdBtn{flex:none}
+.lcdInboxControls{display:grid;grid-template-columns:minmax(150px,.55fr) minmax(200px,1fr) auto;gap:8px;align-items:center}.lcdInboxControls .lcdBtn{min-height:40px;white-space:nowrap}.lcdInboxSummary{font-variant-numeric:tabular-nums}.lcdInboxLoadStatus:empty{display:none}
+.lcdInboxList{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));align-items:start;gap:10px}.lcdInboxDay{grid-column:1/-1;margin:10px 0 0;padding:7px 2px 3px;border-bottom:1px solid var(--lcd-line);font-size:14px;color:#f4d83d}.lcdInboxCard{min-width:0;overflow:hidden;border:1px solid var(--lcd-line);border-radius:13px;background:rgba(255,255,255,.045)}.lcdInboxThumb{display:block;width:100%;height:174px;object-fit:contain;background:#0b0d10;border-bottom:1px solid var(--lcd-line)}.lcdInboxCardBody{display:flex;flex-direction:column;gap:8px;padding:10px}.lcdInboxMeta{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.lcdInboxFileName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.lcdInboxState{flex:none;border:1px solid rgba(253,222,7,.24);background:rgba(253,222,7,.09);border-radius:99px;padding:4px 7px;font-size:10px;color:var(--lcd-acc);white-space:nowrap}.lcdInboxState.isSorted{color:#7ee6a4;border-color:rgba(74,222,128,.25);background:rgba(74,222,128,.08)}.lcdInboxTime{font-size:11px;line-height:1.4;color:var(--lcd-mute)}.lcdInboxNoteBlock{border-top:1px solid var(--lcd-line);padding-top:6px}.lcdInboxNoteBlock summary{cursor:pointer;font-size:12px;color:#d5d8df;min-height:26px}.lcdInboxNoteEdit{display:flex;flex-direction:column;gap:6px}.lcdInboxNoteInput{min-height:58px;resize:vertical;font-size:13px}.lcdInboxActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lcdInboxActions .lcdBtn{min-height:40px;flex:1 1 auto}.lcdInboxEmpty{grid-column:1/-1;padding:24px 6px;text-align:center}.lcdInboxConfirm .lcdBtn{min-height:44px}
+#lcdInboxPicking{position:fixed;z-index:var(--z-context);left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:10px 12px;max-width:min(620px,calc(100vw - 24px));border-color:rgba(253,222,7,.4)}#lcdInboxPicking b{color:var(--lcd-acc);white-space:nowrap}#lcdInboxPicking span{font-size:12px;color:#d5d8df}
+@media(max-width:700px){#lcdPhotoInbox{inset:0;width:100vw;height:100dvh;border:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.lcdInboxHead{padding:10px 12px;gap:8px}.lcdInboxHead h2{font-size:21px}.lcdInboxHead .lcdBtn{min-width:44px;min-height:44px;padding:0 10px}.lcdInboxBody{padding:10px 11px calc(16px + env(safe-area-inset-bottom));gap:9px}.lcdInboxDrop{min-height:126px;padding:12px}.lcdInboxControls{grid-template-columns:1fr auto}.lcdInboxControls .lcdInput[type=search]{grid-column:1/-1;grid-row:1}.lcdInboxControls select{grid-column:1;grid-row:2}.lcdInboxControls .lcdBtn{grid-column:2;grid-row:2}.lcdInboxList{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px}.lcdInboxThumb{height:128px}.lcdInboxCardBody{padding:8px;gap:6px}.lcdInboxFileName{font-size:12px}.lcdInboxState{font-size:9px;padding:4px 5px}.lcdInboxActions .lcdBtn{font-size:12px;padding:0 8px}.lcdInboxHead .lcdSmall{font-size:11px}#lcdInboxPicking{width:calc(100vw - 20px);gap:6px;padding:8px;justify-content:space-between}#lcdInboxPicking b{font-size:12px}#lcdInboxPicking span{display:none}}
+body.lcdTouch #lcdPanel .lcdWho .lcdAvatar{width:32px;height:32px;font-size:14px}
+body.lcdTouch #lcdPanel .lcdCheck{min-height:46px;padding:0 10px;font-size:14px}
+body.lcdTouch #lcdPanel .lcdP{font-size:14px}
+body.lcdTouch #lcdPanel .lcdSub .lcdCol,body.lcdTouch #lcdPanel.lcdSub .lcdPanelBody>.lcdCol{gap:8px}
+body.lcdTouch #lcdPanel .lcdInput{min-height:42px;font-size:16px}
+@media (orientation:landscape){
+  body.lcdTouch #lcdPanel{top:0;bottom:0;right:0;left:auto;transform:none;width:calc(min(360px,50vw) + env(safe-area-inset-right));max-height:none;height:100%;height:100dvh;
+    border-radius:18px 0 0 18px;border-right:0;padding-right:env(safe-area-inset-right);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:lcdSide .2s ease-out}
+  body.lcdTouch #lcdPanel.lcdSub{width:calc(min(420px,56vw) + env(safe-area-inset-right))}
+}
+@media (orientation:portrait){
+  body.lcdTouch #lcdPanel{top:auto;right:auto;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100vw);max-height:80vh;max-height:80dvh;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
+/* bay card + preview in landscape: clear of the right-hand dock and the safe areas, never taller than the visible area */
+@media (orientation:landscape) and (max-height:520px){
+  body.lcdTouch #lcdCard{bottom:env(safe-area-inset-bottom);max-height:calc(100dvh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;border-radius:18px 18px 0 0}
+  body.lcdTouch .lcdEdBox{height:100dvh}
+  body.lcdTouch .lcdEdTools{overscroll-behavior:contain}
+}
+/* landscape phone editor: header row on top, photo stage left, tools column right (grid; the old flex-wrap let the header row stretch) */
+@media (orientation:landscape) and (max-height:520px){
+  .lcdEdBox{display:grid!important;grid-template-columns:minmax(0,1fr) min(300px,38vw);grid-template-rows:auto minmax(0,1fr)}
+  .lcdEdTop{grid-column:1/-1;width:auto!important;padding:4px 8px!important}
+  .lcdEdTop .lcdBtn{min-height:40px}
+  .lcdStageWrap{height:auto!important;min-height:0}
+  .lcdEdTools{width:auto!important;height:auto!important;min-height:0;overflow-y:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important}
+}
+.lcdPanelSub{display:block;font:500 12px var(--lcd-font);color:var(--lcd-mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- landscape phone HUD: no overlaps (v2) ----------
+   Right edge column = Menu dock (top-aligned). Minimap and the Crouch/Run/Jump/Zoom cluster sit
+   left of that column (lcdMore on by default; Menu -> Fewer on-screen controls hides them). Joystick stays bottom-left. */
+html body.lcdApp.mobile #mviews,html body.lcdApp.mobile.mvopen #mviews,html body.lcdApp.mobile #mMenu{display:none!important}
+@media (orientation:landscape) and (max-height:520px){
+  body.lcdTouch #lcdDock{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));transform:none;padding:4px;gap:4px;border-radius:16px}
+  body.lcdTouch #lcdDock .lcdBtn{width:56px;min-height:50px;padding:4px 2px;gap:2px;font-size:10.5px}
+  body.lcdTouch #lcdDock .lcdI{width:20px;height:20px}
+  body.lcdApp.mobile #mini{right:calc(82px + env(safe-area-inset-right))!important;left:auto!important;top:calc(8px + env(safe-area-inset-top))!important;transform:none!important}
+  body.lcdApp.mobile #mini canvas{width:138px;height:90px;display:block}
+  body.lcdApp.mobile #mbtns{right:calc(82px + env(safe-area-inset-right))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;top:auto!important}
+  body.lcdTouch #lcdCard,body.lcdTouch #lcdPanel:not(.lcdSub){max-width:calc(100vw - 96px - env(safe-area-inset-right))}
+}
+@media (orientation:landscape) and (max-height:360px){
+  body.lcdApp.mobile #mini canvas{width:118px;height:77px}
+  body.lcdApp.mobile #mbtns{grid-template-columns:repeat(3,52px)!important;gap:4px!important}body.lcdApp.mobile #mbtns button{height:44px!important}
+}
+body.mobile:has(#lcdCard) #mini{visibility:hidden!important}
+#lcdSnd{position:fixed;z-index:var(--z-controls);left:calc(8px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:none;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--lcd-line);background:rgba(20,22,27,.82);color:var(--lcd-acc);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#lcdSnd svg{width:18px;height:18px}#lcdSnd.off{color:#9aa0aa}
+body.lcdApp.mobile.mobilePlaying #lcdSnd{display:flex}
+body.hudHidden #lcdSnd,body.lcdMenuOpen #lcdSnd,body.mobile.cash #lcdSnd,body.simfull #lcdSnd{display:none!important}
+/* ---------- desktop (mouse) HUD: the old store options panel sits above the bottom dock, never under it;
+   location label max 2 lines. ---------- */
+body.lcdMouse #opts{right:12px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;max-width:min(440px,calc(100vw - 24px))!important;max-height:calc(100vh - 84px - 160px)!important;overflow:auto;padding:8px;border-radius:14px;background:rgba(20,22,27,.92);border:1px solid rgba(255,255,255,.1);box-sizing:border-box}
+body.lcdMouse #hud{box-sizing:border-box;max-width:min(340px,40vw);font-size:12px;line-height:16px;max-height:40px;overflow:hidden;padding:4px 8px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;opacity:.9}
+body.lcdMouse #opts:not(.expanded){display:none!important}
+body.lcdMouse #look{bottom:calc(84px + env(safe-area-inset-bottom))!important;top:auto!important}
+body.lcdMouse:has(#lcdCard) #mini,body.lcdMouse:has(#lcdPanel) #mini,body.lcdMouse:has(#lcdCard) #opts,body.lcdMouse:has(#lcdPanel) #opts{visibility:hidden!important}
+body.lcdMouse #lcdCard,body.lcdMouse #lcdPanel{max-height:calc(100vh - 100px)!important;overflow:auto}
+/* tablets (coarse pointer, touch HUD): the bay card/panel sits left of the right-edge dock column */
+@media (min-width:761px) and (min-height:521px){body.lcdTouch #lcdCard,body.lcdTouch #lcdPanel{right:calc(90px + env(safe-area-inset-right))!important;max-height:calc(100vh - 32px);overflow:auto}}
+/* small phones: the bay card already names the bay, so the location label steps aside while it is open */
+body.mobile:has(#lcdCard) #hud,body.mobile:has(#lcdCard) #hudRestore{visibility:hidden!important;pointer-events:none!important}
+/* desktop first-run tips sit below the location label and step aside while a card or menu is open */
+@media (max-width:1300px){body.lcdMouse #coach{top:56px!important}}
+body:has(#lcdCard) #coach,body:has(#lcdPanel) #coach,body:has(#lcdEditor) #coach{visibility:hidden!important}
+@media (orientation:landscape) and (max-height:520px){body.mobile:has(#lcdCard) #mbtns{visibility:hidden!important;pointer-events:none!important}}
+/* taps: no double-tap-zoom wait, no grey iOS flash, immediate pressed feedback */
+.lcdUi button,button.lcdUi,#mbtns button,#mviews button,#lcdEditor button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lcdUi button.lcdPress,button.lcdUi.lcdPress,#lcdEditor button.lcdPress{filter:brightness(1.25);transform:scale(.96);transition:none}
+#mini,#hud,#look{pointer-events:none}
+#mbtns button:active{filter:brightness(1.25)}
+
+/* ---------- bay card v3: pinned header + pinned action row, only the middle scrolls; bay context + copyable image prompt ---------- */
+#lcdCard [hidden]{display:none!important}
+#lcdCard{display:flex!important;flex-direction:column;gap:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:contain}
+#lcdCard .lcdCardHead{flex:none;padding:10px 8px 8px 12px;border-bottom:1px solid var(--lcd-line);align-items:center}
+#lcdCard .lcdCardHead>div{gap:4px}
+#lcdCard .lcdChip{font-size:13px;padding:4px 7px;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lcdCard .lcdLoc{font-size:12px;line-height:1.3;color:#c9cdd4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#lcdCard .lcdCat{font:600 12.5px var(--lcd-font);color:var(--lcd-acc);text-transform:capitalize}
+#lcdCard .lcdClose{width:44px;height:44px;border-radius:12px;background:var(--lcd-bg2);border-color:var(--lcd-line)}
+#lcdCard .lcdClose .lcdI{width:20px;height:20px}
+.lcdCardBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.lcdThumbRow{display:flex;align-items:center;gap:10px}
+#lcdCard .lcdThumbRow .lcdThumb,#lcdCard .lcdThumbRow .lcdThumb:not(.wide){flex:none;width:auto;height:72px;max-height:72px;max-width:120px;margin:0;border-radius:8px}
+#lcdCard .lcdThumbRow .lcdThumbEmpty span{display:none}
+#lcdCard .lcdThumbRow .lcdStatus{flex:1;min-width:0;font-size:12px}
+.lcdCtx{display:block;overflow:hidden;border-radius:12px;background:rgba(253,222,7,.05);border:1px solid rgba(253,222,7,.18)}
+.lcdCtxSummary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 11px;cursor:pointer;font-size:13px;font-weight:700;color:var(--lcd-text)}
+.lcdCtxSummary::-webkit-details-marker,.lcdTechDisclosure summary::-webkit-details-marker,.lcdMenuDisclosure>summary::-webkit-details-marker{display:none}
+.lcdCtxChev{width:17px;height:17px;flex:none;opacity:.68;transform:rotate(-90deg);transition:transform .16s}
+.lcdCtx[open]>.lcdCtxSummary .lcdCtxChev,.lcdTechDisclosure[open]>summary .lcdCtxChev,.lcdMenuDisclosure[open]>summary .lcdCtxChev{transform:rotate(90deg)}
+.lcdCtxContent{display:flex;flex-direction:column;gap:7px;padding:9px 11px 11px;border-top:1px solid rgba(253,222,7,.15)}
+.lcdCtxHead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--lcd-mute);text-transform:uppercase;letter-spacing:.04em}.lcdCtxHead b{font-weight:700}
+.lcdBadge{font:700 10.5px var(--lcd-font);letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:#d6d9df;text-transform:uppercase}.lcdBadge.draft{background:rgba(248,113,113,.18);color:#fecaca}
+.lcdShort{margin:0;font-size:14.5px;line-height:1.35;color:var(--lcd-text);font-weight:600}
+.lcdNoteTxt{margin:0;font-size:13px;line-height:1.45;color:#d6d9df}
+.lcdTechDisclosure{border-top:1px solid var(--lcd-line);padding-top:7px}.lcdTechDisclosure>summary{list-style:none;cursor:pointer;color:var(--lcd-mute);font-size:12px;font-weight:650;min-height:30px;display:flex;align-items:center}
+.lcdTechDisclosure .lcdTech{padding:2px 0 4px;white-space:normal;line-height:1.45}
+.lcdCardActions{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px 10px;border-top:1px solid var(--lcd-line);background:rgba(12,13,17,.55)}
+.lcdCardActions .lcdBtn{flex-direction:column;gap:3px;min-height:52px;padding:4px 2px;font-size:12px;border-radius:12px;min-width:0}
+.lcdCardActions .lcdBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lcdCardActions .lcdI{width:19px;height:19px}
+.lcdPlaceholderBtn{width:100%;min-height:44px;justify-content:center;border:1px solid rgba(245,200,66,.42);border-radius:10px}
+.lcdPlaceholderBtn:disabled{color:var(--lcd-dim);border-color:rgba(255,255,255,.12);opacity:.75}
+.lcdCopyPhotoBtn{width:100%;min-height:42px;justify-content:center;border:1px solid var(--lcd-line);border-radius:10px}
+#lcdCard .lcdDropHint{flex:none;padding:0 12px 8px;text-align:center}
+body.lcdMouse #lcdCard{width:340px;max-height:calc(100vh - 100px)!important;overflow:hidden!important}
+@media (max-width:760px),(max-height:520px){
+  body.lcdTouch #lcdCard{max-height:min(86vh,calc(var(--lcd-vvh,100dvh) - 8px - env(safe-area-inset-top)))}
+  body.lcdTouch .lcdCardActions{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+/* phone landscape: card floats left of the dock column, never taller than the visible area (Safari bars, safe areas) */
+@media (orientation:landscape) and (max-height:520px){
+  body.lcdTouch #lcdCard{top:auto;bottom:calc(4px + env(safe-area-inset-bottom));left:auto;right:calc(80px + env(safe-area-inset-right));transform:none;
+    width:min(390px,calc(100vw - 92px - env(safe-area-inset-right) - env(safe-area-inset-left) - 8px));max-width:none!important;
+    max-height:calc(min(100dvh,var(--lcd-vvh,100dvh)) - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:16px;animation:lcdIn .18s}
+  body.lcdTouch .lcdCardActions{padding:6px 8px 8px}
+  body.lcdTouch .lcdCardActions .lcdBtn{min-height:48px}
+  body.lcdTouch #lcdCard .lcdCardHead{padding:6px 6px 6px 10px}
+  body.lcdTouch .lcdCardBody{padding:8px 10px;gap:8px}
+  #lcdCard .lcdThumbRow .lcdThumb,#lcdCard .lcdThumbRow .lcdThumb:not(.wide){height:56px;max-height:56px}
+  body.lcdTouch #lcdCard .lcdLoc{-webkit-line-clamp:1;white-space:nowrap;text-overflow:ellipsis;display:block}
+}
+#lcdCard .lcdClose{flex:none;box-sizing:border-box;width:44px!important;height:44px!important;min-width:44px;min-height:44px}
+/* desktop: 2x2 action grid with inline icons so "Replace photo" is never truncated */
+body.lcdMouse .lcdCardActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.lcdMouse .lcdCardActions .lcdBtn{flex-direction:row;gap:7px;min-height:42px;font-size:13.5px}
+
+/* bay card v4 (phone): page-level touch-action:none (body.mobile) must not block one-finger panning of the card body on iOS */
+html body.mobile:has(#lcdCard){touch-action:auto}
+body.mobile #lcdCard{touch-action:pan-y}
+body.mobile #lcdCard .lcdCardBody{touch-action:pan-y;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0}
+#lcdCard .lcdThumbRow .lcdThumb.lcdNoPhoto{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  body.lcdTouch #lcdCard{max-height:calc(min(100dvh,var(--lcd-vvh,100dvh)) - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important}
+  body.lcdTouch #lcdCard .lcdCardHead{padding:4px 4px 4px 10px}
+  body.lcdTouch #lcdCard .lcdCardHead>div{gap:2px}
+  body.lcdTouch #lcdCard .lcdChip{font-size:12px;padding:3px 6px}
+  body.lcdTouch #lcdCard .lcdLoc,body.lcdTouch #lcdCard .lcdCat{font-size:11.5px;line-height:1.25}
+  body.lcdTouch .lcdCardBody{padding:6px 10px;gap:6px}
+  #lcdCard .lcdThumbRow .lcdThumb,#lcdCard .lcdThumbRow .lcdThumb:not(.wide){height:44px;max-height:44px;max-width:80px}
+  body.lcdTouch .lcdThumbRow .lcdStatus{font-size:11.5px}
+  body.lcdTouch .lcdCtx{padding:6px 8px;gap:5px}
+  body.lcdTouch .lcdCtxHead{font-size:10.5px}
+  body.lcdTouch .lcdShort{font-size:13.5px;line-height:1.25}
+  body.lcdTouch .lcdCtxBtns .lcdBtn{min-height:40px}
+  body.lcdTouch .lcdMoreWrap .lcdMoreBtn{min-height:36px}
+  body.lcdTouch .lcdCardActions{padding:4px 6px 6px;gap:4px}
+  body.lcdTouch .lcdCardActions .lcdBtn{min-height:44px;font-size:11.5px;gap:2px}
+}
+
+/* bay card v5: no squashed flex children; shorter header/footer on landscape phones */
+.lcdCardBody>*{flex-shrink:0}
+.lcdShort{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (orientation:landscape) and (max-height:520px){
+  body.lcdTouch #lcdCard .lcdLoc{order:3;flex-basis:100%}
+  body.lcdTouch #lcdCard .lcdCardHead>div{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
+  body.lcdTouch .lcdCardActions .lcdBtn{min-height:44px;flex-direction:row;gap:5px;padding:0 4px}
+  body.lcdTouch .lcdCardActions{padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+}
+
+/* bay10: edit existing photo */
+.lcdSizeRow .lcdRange{flex:1 1 140px;min-width:120px}.lcdEdHint{margin:4px 0 0}
+#lcdCard .lcdThumbRow .lcdActEdit{flex:none}
+
+/* bay11: editor tabs */
+.lcdEdPane[hidden]{display:none}.lcdRs{padding:4px 6px;font-size:14px;min-width:28px}.lcdEdTools .lcdSizeRow{display:flex;flex-wrap:wrap;gap:4px 8px}
+
+/* bay13: editor polish. Touch devices always get the portrait column (even in landscape) */
+#lcdEditor .lcdRange{display:grid;grid-template-columns:76px minmax(60px,1fr) 46px 34px;align-items:center;gap:8px;flex:1 1 260px;min-width:0;padding:2px 0;font-size:13px}
+#lcdEditor .lcdRange>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcdEditor .lcdRange input{width:100%;min-width:0;height:32px}
+#lcdEditor .lcdRs{min-width:34px;min-height:34px;padding:0}
+#lcdEditor .lcdSizeRow{display:flex;flex-wrap:wrap;gap:4px 18px}
+#lcdEditor .lcdBtnRow{gap:8px}#lcdEditor .lcdBtnRow button{min-height:40px;min-width:44px}
+#lcdEditor .lcdEdTools{gap:10px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#lcdEditor .lcdEdTools>.lcdToolRow:first-child{justify-content:space-between}
+#lcdEditor .lcdSeg button{min-height:38px;padding:8px 14px}
+.lcdMoreTools summary{cursor:pointer;color:var(--lcd-mute);font-size:13px;padding:6px 0}
+.lcdRotHint{display:none}
+@media (min-width:761px) and (min-height:521px){.lcdEdBox{width:min(1100px,calc(100vw - 48px));height:min(800px,calc(100vh - 48px))}#lcdEditor .lcdEdTools{max-height:42%;padding:12px 18px}}
+body.lcdTouch #lcdEditor .lcdEdBox{display:flex!important;flex-direction:column!important;width:min(100vw,520px)!important;height:100vh;height:100dvh!important;margin:0 auto}
+body.lcdTouch #lcdEditor .lcdEdTop{width:auto!important;padding:6px 10px!important}
+body.lcdTouch #lcdEditor .lcdEdTitle .lcdChip{display:none}
+body.lcdTouch #lcdEditor .lcdStageWrap{flex:1 1 50%!important;height:auto!important;min-height:140px}
+body.lcdTouch #lcdEditor .lcdEdTools{flex:0 1 auto!important;width:auto!important;height:auto!important;max-height:46%;border-left:0!important;border-top:1px solid var(--lcd-line)!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important}
+body.lcdTouch #lcdEditor .lcdRange{flex-basis:100%}
+@media (orientation:landscape){body.lcdTouch #lcdEditor .lcdRotHint{display:block;position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;background:rgba(253,222,7,.95);color:#111;font:600 13px var(--lcd-font);padding:6px 12px;border-radius:999px;pointer-events:none}
+  body.lcdTouch #lcdEditor .lcdEdTools{max-height:55%}}
+
+/* bay14: four-corner default */
+.lcdCornerHint{margin:0;font:600 15px/1.35 var(--lcd-font);color:var(--lcd-text);text-align:center}
+#lcdEditor .lcdCornersBtn{min-height:38px}
+
+
+/* Orientation: keep editor/store chrome inside the visual viewport after portrait↔landscape flips (esp. iOS Safari). */
+html,body.lcdApp{height:100%;height:100dvh;max-height:100dvh;overflow:hidden}
+/* Fill the visual viewport, but keep safe-area padding so the header (Cancel / Preview on bay) is never
+   under the notch/status bar. Earlier padding:0 + 100dvh let .lcdEdTop sit under the status bar and
+   flex-shrink away when stage+tools competed for height — yellow Preview vanished in portrait. */
+body.lcdTouch #lcdEditor{
+  align-items:stretch;justify-content:stretch;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing:border-box;background:#0b0c0f;
+}
+body.lcdTouch #lcdEditor .lcdEdBox{
+  width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;
+  margin:0 auto;overflow:hidden;border-radius:0;border:0;
+}
+body.lcdTouch #lcdEditor .lcdEdTop{
+  flex:0 0 auto!important;flex-shrink:0!important;width:auto!important;
+  padding:8px 10px!important;gap:8px;z-index:2;position:relative;
+  background:rgba(17,19,24,.96);border-bottom:1px solid var(--lcd-line);
+}
+body.lcdTouch #lcdEditor .lcdEdTop .lcdBtn,
+body.lcdTouch #lcdEditor .lcdEdTop .lcdPrimary{flex:0 0 auto;flex-shrink:0!important;min-height:40px}
+body.lcdTouch #lcdEditor .lcdEdTitle{flex:1 1 auto;min-width:0}
+body.lcdTouch #lcdEditor .lcdEdTools{flex:0 0 auto!important;max-height:42%!important}
+body.lcdTouch #lcdEditor .lcdStageWrap{flex:1 1 auto!important;min-height:120px}
+@media (orientation:landscape){
+  body.lcdTouch #lcdEditor .lcdEdBox{width:100%!important;height:100%!important}
+  body.lcdTouch #lcdEditor .lcdEdTools{max-height:55%!important}
+}
+
+/* Keep touch actions reachable after the short-landscape layout compacts its panels. */
+body.lcdTouch .lcdBtn,
+body.lcdTouch .lcdIconBtn,
+body.lcdTouch .lcdTextBtn,
+body.lcdTouch .lcdSeg button,
+body.lcdTouch #setPanel button,
+body.lcdTouch #retailTerms button,
+body.lcdTouch #freightInventory button{min-height:44px}
+body.lcdTouch .lcdIconBtn{width:44px;min-width:44px;height:44px}
+body.lcdTouch .lcdCtxSummary,
+body.lcdTouch .lcdTechDisclosure>summary{min-height:44px}
+body.lcdTouch #lcdEditor .lcdEdTop .lcdBtn,
+body.lcdTouch #lcdEditor .lcdEdTop .lcdPrimary,
+body.lcdTouch #lcdEditor .lcdBtnRow button,
+body.lcdTouch #lcdEditor .lcdRs,
+body.lcdTouch #lcdEditor .lcdCornersBtn,
+body.lcdTouch #lcdEditor .lcdSeg button{min-height:44px}
+body.lcdTouch #lcdEditor .lcdRs{min-width:44px}
+
+/* Compact, single-purpose mobile bay card and full-frame camera flow. */
+body.lcdTouch .lcdCardActionsMobile{grid-template-columns:minmax(0,1fr) 88px;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+body.lcdTouch .lcdCardActionsMobile .lcdBtn{min-height:50px;flex-direction:row;justify-content:center;gap:8px;padding:0 10px;font-size:14px}
+body.lcdTouch .lcdCardActionsMobile .lcdActPhoto{width:100%}
+body.lcdTouch .lcdCardActionsMobile .lcdActMore{border:1px solid var(--lcd-line);background:rgba(255,255,255,.04)}
+body.lcdTouch .lcdCardActionsMobile .lcdActMore span{max-width:none}
+body.lcdTouch #lcdPanel .lcdMenuGroups{gap:10px}
+body.lcdTouch #lcdPanel .lcdMenuSection{display:flex;flex-direction:column;gap:2px;padding:7px;border:1px solid var(--lcd-line);border-radius:13px;background:rgba(255,255,255,.025)}
+body.lcdTouch #lcdPanel .lcdMenuHeading{margin:0;padding:4px 10px 5px;color:var(--lcd-mute);font:700 11px/1.2 var(--lcd-font);text-transform:uppercase;letter-spacing:.08em}
+body.lcdTouch #lcdPanel .lcdMenuDisclosure{border:1px solid var(--lcd-line);border-radius:13px;background:rgba(255,255,255,.025);overflow:hidden}
+body.lcdTouch #lcdPanel .lcdMenuDisclosure>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;cursor:pointer;list-style:none}
+body.lcdTouch #lcdPanel .lcdMenuDisclosureBody{padding:0 7px 7px}
+body.lcdTouch #lcdPanel .lcdMenuDisclosureBody .lcdCheck{margin:0 3px}
+body.lcdTouch #lcdQuickUpload{align-items:flex-end;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(3,5,8,.64);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+body.lcdTouch #lcdQuickUpload .lcdQuickCard{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(520px,100%);max-height:calc(min(88dvh,var(--lcd-vvh,100dvh) - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;padding:16px;border-radius:20px}
+body.lcdTouch #lcdQuickUpload.lcdPhotoChoice{align-items:flex-end;justify-content:center;background:rgba(3,5,8,.06);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.lcdTouch #lcdQuickUpload.lcdPhotoChoice .lcdQuickCard{width:min(520px,100%);background:rgba(17,19,24,.94);border-color:rgba(253,222,7,.24)}
+body.lcdTouch #lcdQuickUpload.lcdPhotoChoice .lcdQuickActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.lcdTouch #lcdQuickUpload.lcdPhotoChoice .lcdQuickActions .lcdChoiceBack{grid-column:1/-1}
+body.lcdTouch #lcdQuickUpload .lcdQuickImage{order:-1;width:100%;height:min(30dvh,230px);min-height:90px;object-fit:contain;background:#0b0c0f;border-radius:12px}
+body.lcdTouch #lcdQuickUpload .lcdQuickBody{width:100%;align-items:stretch;gap:7px;text-align:left}
+body.lcdTouch #lcdQuickUpload .lcdQuickBody>b{font-size:18px;line-height:1.2}
+body.lcdTouch #lcdQuickUpload .lcdQuickBody .lcdSmall{font-size:14px;line-height:1.4;margin:0}
+body.lcdTouch #lcdQuickUpload .lcdQuickActions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;margin-top:4px}
+body.lcdTouch #lcdQuickUpload .lcdQuickActions .lcdBtn{width:100%;min-height:50px;justify-content:center;border-radius:12px;font-size:14px}
+body.lcdTouch #lcdQuickUpload .lcdQuickActions .lcdPrimary{min-height:54px}
+@media (orientation:landscape) and (max-height:520px){
+  body.lcdTouch #lcdQuickUpload{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  body.lcdTouch #lcdQuickUpload .lcdQuickCard{gap:7px;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:11px 14px}
+  body.lcdTouch #lcdQuickUpload .lcdQuickImage{height:min(25dvh,130px);min-height:65px}
+  body.lcdTouch #lcdQuickUpload .lcdQuickBody{gap:5px}
+  body.lcdTouch #lcdQuickUpload .lcdQuickBody>b{font-size:16px}
+  body.lcdTouch #lcdQuickUpload .lcdQuickActions .lcdBtn{min-height:44px;padding:0 12px}
+  body.lcdTouch #lcdQuickUpload:not(.lcdPhotoConfirm):not(.lcdPhotoChoice) .lcdQuickActions{grid-template-columns:minmax(0,1fr)}
+  body.lcdTouch #lcdQuickUpload.lcdPhotoChoice .lcdQuickActions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.lcdTouch #lcdQuickUpload.lcdPhotoConfirm .lcdQuickActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  body.lcdTouch #lcdQuickUpload.lcdPhotoConfirm .lcdQuickActions .lcdPrimary{grid-column:1/-1}
+}
+
+/* Keep expanded editor tools in the portrait stack on touch landscape, with a scrollable tools pane. */
+body.lcdTouch #lcdEditor .lcdEdBox{flex-wrap:nowrap!important}
+body.lcdTouch #lcdEditor .lcdEdTools{
+  flex:0 1 auto!important;min-height:0!important;
+  max-height:min(55%,calc(100% - 181px))!important;overflow-y:auto!important;
+}
+
+/* Compact only the mobile HUD's decorative mark and secondary detail text; keep all status visible. */
+body.mobile #hud{width:min(58vw,430px)!important}
+body.mobile #hud .lcdHudMark{width:30px!important;height:30px!important;max-width:30px!important}
+body.mobile #hud>span{font-size:11px;line-height:1.1}
+
+/* Bulk bay image board: a wide face map on desktop and a thumb-friendly, two-step assignment flow on phones. */
+#lcdBulkBoard{position:fixed;inset:0;z-index:var(--z-dialog);display:flex;flex-direction:column;min-height:0;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));overflow:hidden;background:radial-gradient(1100px 520px at 78% -18%,rgba(253,222,7,.10),transparent 65%),#101216;color:var(--lcd-text);touch-action:pan-y}
+#lcdBulkBoard.dragOver{box-shadow:inset 0 0 0 3px rgba(253,222,7,.72)}
+.lcdBulkHead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding:3px 2px 13px;border-bottom:1px solid var(--lcd-line)}
+.lcdBulkHead>div{min-width:0}.lcdBulkEyebrow{display:block;margin-bottom:4px;color:var(--lcd-acc);font:700 10px/1.2 var(--lcd-mono);letter-spacing:.12em}
+.lcdBulkHead h2{margin:0;font:750 22px/1.15 var(--lcd-font);letter-spacing:-.02em}.lcdBulkHead .lcdSmall{margin-top:5px}
+.lcdBulkClose{min-width:44px;min-height:44px;border:1px solid var(--lcd-line);border-radius:12px}
+.lcdBulkBody{display:grid;grid-template-rows:auto auto auto 168px auto minmax(170px,1fr) auto;gap:9px;flex:1;min-height:0;padding-top:11px}
+.lcdBulkControls{display:grid;grid-template-columns:minmax(170px,1fr) minmax(150px,.7fr) minmax(180px,1.1fr);align-items:end;gap:10px}
+.lcdBulkField{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--lcd-mute);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lcdBulkField .lcdInput{min-height:42px;padding:8px 11px;font-size:14px;letter-spacing:normal;text-transform:none}
+.lcdBulkImport{display:flex;align-items:center;gap:8px;min-width:0;padding:10px;border:1px dashed rgba(253,222,7,.38);border-radius:14px;background:linear-gradient(100deg,rgba(253,222,7,.07),rgba(255,255,255,.025))}
+.lcdBulkImportCopy{display:flex;align-items:center;gap:11px;flex:1;min-width:180px}.lcdBulkImportCopy>.lcdI{width:24px;height:24px;color:var(--lcd-acc)}
+.lcdBulkImportCopy b{font-size:14px}.lcdBulkImportCopy p{margin-top:3px}.lcdBulkImport .lcdBtn{flex:none;min-height:42px}.lcdBulkImport .lcdPrimary{min-width:132px}
+.lcdBulkWalk{min-width:150px}
+.lcdBulkTrayHead,.lcdBulkMapHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.lcdBulkTrayHead>div,.lcdBulkMapHead>div{display:flex;flex-direction:column;gap:2px;min-width:0}.lcdBulkTrayHead>b,.lcdBulkMapHead>b{font-size:14px}
+.lcdBulkSummary{flex:none;padding:5px 9px;border:1px solid var(--lcd-line);border-radius:999px;color:#d7d9df;font:600 11px var(--lcd-font);white-space:nowrap}
+.lcdBulkGridTitle{color:var(--lcd-mute);font:500 12px var(--lcd-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcdBulkTray{display:flex;align-items:flex-start;gap:9px;min-width:0;min-height:0;overflow-x:auto;overflow-y:auto;padding:2px 2px 7px;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scroll-snap-type:x proximity}
+.lcdBulkTrayEmpty{align-self:center;max-width:420px;color:var(--lcd-mute);font-size:13px;line-height:1.45}
+.lcdBulkAsset{position:relative;display:flex;flex:0 0 118px;flex-direction:column;gap:5px;min-width:0;height:130px;padding:6px;border:1px solid var(--lcd-line);border-radius:12px;background:rgba(255,255,255,.045);scroll-snap-align:start}
+.lcdBulkAsset.hasError{height:154px;border-color:rgba(248,113,113,.58)}
+.lcdBulkAssetPick{position:relative;display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-width:0;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--lcd-text);text-align:left;cursor:pointer;touch-action:manipulation}
+.lcdBulkAssetPick>img{width:100%;height:79px;flex:none;border:1px solid rgba(255,255,255,.08);border-radius:7px;background:#20232a;object-fit:cover}
+.lcdBulkAsset.hasError .lcdBulkAssetPick>img{height:49px}
+.lcdBulkAssetName{display:block;overflow:hidden;color:#f0f1f2;font-size:11px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+.lcdBulkAssetPick>small{display:block;overflow:hidden;color:var(--lcd-mute);font-size:10px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+.lcdBulkAssetPick.isSelected{outline:2px solid var(--lcd-acc);outline-offset:2px}.lcdBulkAssetPick.isAssigned .lcdBulkAssetName{color:var(--lcd-acc)}
+.lcdBulkAssetDone{display:flex;align-items:center;justify-content:center;width:100%;height:79px;border:1px solid rgba(74,222,128,.24);border-radius:7px;background:rgba(74,222,128,.07);color:var(--lcd-ok)}
+.lcdBulkAssetError{display:block;max-height:30px;overflow:hidden;color:#fecaca;font-size:10px;line-height:1.25}
+.lcdBulkRetry{min-height:30px;padding:0 8px;font-size:11px}.lcdBulkRemove{position:absolute;z-index:3;top:7px;right:7px;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(7,8,10,.80);backdrop-filter:blur(5px)}
+.lcdBulkMapHead{padding-top:2px;border-top:1px solid var(--lcd-line)}
+.lcdBulkBlueprint{display:flex;align-items:stretch;gap:9px;min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden;padding:3px 2px 7px;overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin;scroll-snap-type:x proximity}
+.lcdBulkBay{display:flex;flex:0 0 142px;flex-direction:column;gap:7px;min-width:0;padding:7px;border:1px solid rgba(255,255,255,.10);border-radius:13px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));scroll-snap-align:start}
+.lcdBulkBayHead{display:flex;align-items:baseline;justify-content:space-between;gap:4px;min-width:0}.lcdBulkBayHead b{font:700 12px var(--lcd-mono);color:var(--lcd-acc);white-space:nowrap}.lcdBulkBayHead small{overflow:hidden;color:var(--lcd-mute);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.lcdBulkTarget{position:relative;display:flex;flex:1;flex-direction:column;justify-content:flex-end;min-width:0;min-height:55px;overflow:hidden;padding:0;border:1px dashed rgba(255,255,255,.20);border-radius:8px;background:rgba(3,5,8,.42);color:var(--lcd-text);text-align:left;cursor:pointer;touch-action:manipulation;isolation:isolate}
+.lcdBulkTarget.isTopStock{flex:0 0 46px}.lcdBulkTarget.isSelling{flex:1 1 84px;min-height:76px}
+.lcdBulkTarget.isEmpty{border-color:rgba(253,222,7,.28);background:repeating-linear-gradient(135deg,rgba(253,222,7,.035) 0 7px,transparent 7px 14px),rgba(3,5,8,.32)}
+.lcdBulkTarget.canReceive{border-color:rgba(253,222,7,.75);box-shadow:inset 0 0 0 1px rgba(253,222,7,.35)}.lcdBulkTarget.dragOver,.lcdBulkTarget.isSelected{border-style:solid;border-color:var(--lcd-acc);box-shadow:0 0 0 2px rgba(253,222,7,.3)}
+.lcdBulkTarget:disabled{opacity:.78;cursor:default}.lcdBulkTargetPreview{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#34383d,#171a20)}
+.lcdBulkTargetPreview img{width:100%;height:100%;display:block;object-fit:cover;opacity:.82}.lcdBulkTargetLabel{position:relative;z-index:1;display:flex;flex-direction:column;gap:1px;padding:5px 6px;background:linear-gradient(0deg,rgba(7,8,10,.94),rgba(7,8,10,.58));pointer-events:none}
+.lcdBulkTargetLabel b{font-size:10px;line-height:1.1}.lcdBulkTargetLabel small{overflow:hidden;color:#c5c9d0;font-size:9px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.lcdBulkTargetEmpty{position:absolute;inset:0 0 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#858a94;pointer-events:none}.lcdBulkTargetEmpty .lcdI{width:19px;height:19px}.lcdBulkTargetEmpty small{font-size:9px}
+.lcdBulkEmpty{align-self:center;padding:14px}
+.lcdBulkStatus{min-height:18px;padding:2px 2px 0}
+.lcdBulkFooter{display:flex;align-items:center;gap:9px;flex:none;padding-top:9px;border-top:1px solid var(--lcd-line)}
+.lcdBulkFooterHint{flex:1;min-width:0;color:var(--lcd-mute);font-size:11px;line-height:1.3}.lcdBulkFooter .lcdBtn{min-height:46px}.lcdBulkPublish{min-width:190px;font-size:14px}
+#lcdBulkBoard :focus-visible{outline:2px solid var(--lcd-acc);outline-offset:2px}
+@media (max-width:760px),(max-height:520px){
+  #lcdBulkBoard{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  .lcdBulkHead{gap:8px;padding:4px 3px 9px}.lcdBulkHead h2{font-size:19px}.lcdBulkHead .lcdSmall{max-width:38ch;font-size:11.5px;line-height:1.3}.lcdBulkEyebrow{font-size:9px}.lcdBulkClose{min-width:46px;min-height:46px}
+  .lcdBulkBody{display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-top:8px;touch-action:pan-y}
+  .lcdBulkControls{grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:6px}.lcdBulkSearch{grid-column:1/-1}.lcdBulkField{gap:3px;font-size:9px}.lcdBulkField .lcdInput{min-height:44px;padding:7px 9px;font-size:16px}
+  .lcdBulkImport{flex-wrap:wrap;gap:6px;padding:8px}.lcdBulkImportCopy{flex-basis:100%;gap:8px}.lcdBulkImportCopy>.lcdI{width:20px;height:20px}.lcdBulkImportCopy b{font-size:12px}.lcdBulkImportCopy p{font-size:10.5px;line-height:1.25}
+  .lcdBulkImport .lcdBtn{flex:1 1 auto;min-width:0;min-height:44px;padding:0 8px;font-size:12px}.lcdBulkImport .lcdPrimary{flex:1.2 1 110px;min-width:100px}
+  .lcdBulkTrayHead,.lcdBulkMapHead{align-items:flex-start;gap:5px}.lcdBulkTrayHead>div,.lcdBulkMapHead>div{gap:2px}.lcdBulkTrayHead>div>b,.lcdBulkMapHead>div>b{font-size:12px}.lcdBulkTrayHead .lcdSmall,.lcdBulkMapHead>.lcdSmall{font-size:10px;line-height:1.25}.lcdBulkSummary{padding:4px 7px;font-size:9px}
+  .lcdBulkTray{flex:0 0 160px;height:160px;padding-bottom:5px;gap:7px}.lcdBulkAsset{flex-basis:102px;height:116px;padding:5px;gap:4px}.lcdBulkAsset.hasError{height:152px}.lcdBulkAssetPick>img,.lcdBulkAssetDone{height:67px}.lcdBulkAsset.hasError .lcdBulkAssetPick>img{height:43px}.lcdBulkAssetName{font-size:10px}.lcdBulkAssetPick>small{font-size:9px}.lcdBulkRetry{min-height:36px}.lcdBulkRemove{top:5px;right:5px;width:40px;height:40px;min-width:40px;min-height:40px}
+  .lcdBulkMapHead{padding-top:6px}.lcdBulkGridTitle{font-size:10px}.lcdBulkBlueprint{flex:0 0 212px;height:212px;min-height:212px;padding-bottom:7px;gap:7px}
+  .lcdBulkBay{flex-basis:124px;gap:6px;padding:6px}.lcdBulkBayHead b{font-size:11px}.lcdBulkBayHead small{font-size:8px}.lcdBulkTarget.isTopStock{flex-basis:42px}.lcdBulkTarget.isSelling{min-height:78px}
+  .lcdBulkTargetLabel{padding:4px}.lcdBulkTargetLabel b{font-size:9px}.lcdBulkTargetLabel small{font-size:8px}.lcdBulkTargetEmpty{inset:0 0 22px}.lcdBulkTargetEmpty .lcdI{width:17px;height:17px}
+  .lcdBulkStatus{min-height:24px;font-size:11px}.lcdBulkFooter{gap:6px;padding-top:7px}.lcdBulkFooterHint{font-size:9px;line-height:1.2}.lcdBulkFooter .lcdBtn{min-height:48px;padding:0 9px;font-size:11px}.lcdBulkPublish{min-width:135px;font-size:12px!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #lcdBulkBoard{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  .lcdBulkHead{padding-bottom:5px}.lcdBulkHead h2{font-size:16px}.lcdBulkHead .lcdSmall{margin-top:2px;font-size:10px}
+  .lcdBulkBody{gap:5px;padding-top:5px}.lcdBulkImport{padding:5px}.lcdBulkImportCopy p{font-size:9px}.lcdBulkTray{flex-basis:130px;height:130px}.lcdBulkAsset{height:90px;flex-basis:90px}.lcdBulkAsset.hasError{height:122px}.lcdBulkAssetPick>img,.lcdBulkAssetDone{height:49px}.lcdBulkAsset.hasError .lcdBulkAssetPick>img{height:35px}.lcdBulkBlueprint{flex-basis:155px;height:155px;min-height:155px}.lcdBulkBay{flex-basis:116px}.lcdBulkTarget.isSelling{min-height:55px}.lcdBulkFooter{padding-top:4px}.lcdBulkFooter .lcdBtn{min-height:42px}
+}
+/* Face-first bulk board: keep the main actions clear and move less-used controls out of the way. */
+/* The simulator disables page gestures on mobile; dialogs restore native panning. */
+html body.mobile.lcdBulkOpen{touch-action:auto}
+#lcdBulkBoard{gap:0;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));background:radial-gradient(900px 420px at 82% -20%,rgba(253,222,7,.12),transparent 68%),#101216;touch-action:pan-x pan-y}
+.lcdBulkHead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:2px 2px 13px;border-color:rgba(255,255,255,.12)}
+.lcdBulkHeading{min-width:0}.lcdBulkEyebrow{margin-bottom:5px;font-size:10px}
+.lcdBulkFaceTitle{margin:0;font:760 23px/1.12 var(--lcd-font);letter-spacing:-.025em;color:#fff}
+.lcdBulkContext{margin-top:4px;max-width:62ch;font-size:12px;line-height:1.35}
+.lcdBulkHead .lcdBulkSummary{padding:7px 11px;border-color:rgba(253,222,7,.38);background:rgba(253,222,7,.09);color:#fff2a0;font-size:12px}
+.lcdBulkHead .lcdBulkClose{min-width:46px;min-height:46px}
+.lcdBulkBody{display:flex;flex:1;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 2px 18px;touch-action:pan-x pan-y}
+.lcdBulkQuick{display:flex;align-items:center;justify-content:space-between;gap:20px;flex:none;padding:15px 17px;border:1px solid rgba(253,222,7,.2);border-radius:16px;background:linear-gradient(110deg,rgba(253,222,7,.10),rgba(255,255,255,.035))}
+.lcdBulkQuickCopy{min-width:0}.lcdBulkQuickCopy>b{font-size:15px}.lcdBulkQuickCopy .lcdSmall{margin-top:4px;font-size:12px}
+.lcdBulkQuickActions{display:flex;flex:none;gap:8px}.lcdBulkQuickActions .lcdBtn{min-height:48px;padding:0 16px}.lcdBulkWalk{min-width:170px}
+.lcdBulkMapSection{display:flex;flex:0 0 auto;flex-direction:column;gap:9px;min-height:auto}
+.lcdBulkMapHead{align-items:flex-end;padding:0 2px 8px;border-bottom:1px solid rgba(255,255,255,.10)}
+.lcdBulkMapHead>div{gap:3px}.lcdBulkMapHead>div>b{font-size:15px}.lcdBulkGridTitle{font-size:12px;color:var(--lcd-mute)}
+.lcdBulkMapHead>.lcdSmall{font-size:11px;white-space:nowrap}
+.lcdBulkBlueprint{display:grid;flex:0 0 auto;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));align-items:stretch;gap:10px;height:auto;min-height:0;overflow:visible;padding:2px;touch-action:pan-y;scroll-snap-type:none}
+#lcdBulkBoard .lcdBulkRotatePrompt{display:none}
+@media (orientation:landscape){body.mobile.lcdBulkOpen #lcdBulkBoard>.lcdBulkRotatePrompt{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}body.mobile.lcdBulkOpen #lcdBulkBoard>.lcdBulkRotatePrompt b{font-size:22px}body.mobile.lcdBulkOpen #lcdBulkBoard>.lcdBulkRotatePrompt p{color:var(--lcd-mute)}body.mobile.lcdBulkOpen #lcdBulkBoard>:not(.lcdBulkRotatePrompt){display:none!important}}
+.lcdBulkBay{display:flex;flex-direction:column;flex:initial;gap:8px;min-width:0;min-height:250px;padding:8px;border-color:rgba(255,255,255,.12);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025))}
+.lcdBulkBayHead{min-height:27px;padding:0 2px}.lcdBulkBayHead b{font-size:12px}.lcdBulkBayHead small{font-size:10px}
+.lcdBulkTarget{flex:1;min-height:130px;border-radius:10px}
+.lcdBulkTarget.isTopStock{flex:0 0 58px;min-height:58px}
+.lcdBulkTarget.isSelling{flex:1 1 150px;min-height:140px}
+.lcdBulkTargetLabel{padding:7px 8px}.lcdBulkTargetLabel b{font-size:11px}.lcdBulkTargetLabel small{font-size:10px}
+.lcdBulkTargetEmpty{inset:0 0 28px;gap:6px}.lcdBulkTargetEmpty .lcdI{width:22px;height:22px}.lcdBulkTargetEmpty small{font-size:10px}
+.lcdBulkTrayDetails,.lcdBulkAdvanced{flex:none;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.035)}
+.lcdBulkTrayDetails>summary,.lcdBulkAdvanced>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;color:#f1f2f4;font-size:13px;font-weight:700;cursor:pointer;list-style:none;touch-action:manipulation}
+.lcdBulkTrayDetails>summary::-webkit-details-marker,.lcdBulkAdvanced>summary::-webkit-details-marker{display:none}
+.lcdBulkTrayDetails>summary:after,.lcdBulkAdvanced>summary:after{content:'+';color:var(--lcd-acc);font-size:20px;font-weight:500}
+.lcdBulkTrayDetails[open]>summary:after,.lcdBulkAdvanced[open]>summary:after{content:'−'}
+.lcdBulkTrayCount{margin-left:auto;color:var(--lcd-mute);font-size:11px;font-weight:550}
+.lcdBulkTray{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));align-items:stretch;gap:8px;max-height:none;overflow:visible;padding:0 10px 12px;touch-action:pan-y;scroll-snap-type:none}
+.lcdBulkTrayEmpty{grid-column:1/-1;padding:4px 2px;font-size:12px}
+.lcdBulkAsset{height:142px;min-height:142px;padding:6px;border-radius:11px}.lcdBulkAsset.hasError{height:170px}
+.lcdBulkAssetPick>img,.lcdBulkAssetDone{height:86px}.lcdBulkAssetName{font-size:11px}.lcdBulkAssetPick>small{font-size:10px}
+.lcdBulkRemove{width:36px;height:36px;min-width:36px;min-height:36px}
+.lcdBulkAdvancedContent{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+.lcdBulkControls{grid-template-columns:minmax(170px,1fr) minmax(150px,.7fr) minmax(180px,1fr);gap:10px}
+.lcdBulkField{gap:5px;font-size:10px}.lcdBulkField .lcdInput{min-height:46px;font-size:15px}
+.lcdBulkTools{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.lcdBulkTools .lcdBtn{min-height:44px}.lcdBulkStatus{min-width:0;min-height:18px;margin:0;color:#d3d6dc;font-size:11px;line-height:1.35}
+.lcdBulkFooter{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;flex:none;padding:10px 2px 0;border-color:rgba(255,255,255,.14)}
+.lcdBulkFooter .lcdBtn{min-height:48px}.lcdBulkPublish{min-width:190px;font-size:14px}
+#lcdBulkBoard :focus-visible{outline:3px solid var(--lcd-acc);outline-offset:3px}
+@media (max-width:760px){
+  #lcdBulkBoard{padding:calc(7px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  .lcdBulkHead{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:2px 2px 9px}
+  .lcdBulkHeading{grid-column:1}.lcdBulkEyebrow{margin-bottom:3px;font-size:9px;letter-spacing:.08em}
+  .lcdBulkFaceTitle{font-size:19px}.lcdBulkContext{margin-top:3px;font-size:11px;line-height:1.28}
+  .lcdBulkHead .lcdBulkSummary{grid-column:1;grid-row:2;justify-self:start;padding:4px 8px;font-size:10px}
+  .lcdBulkHead .lcdBulkClose{grid-column:2;grid-row:1/3;width:46px;height:46px}
+  .lcdBulkHead .lcdBulkClose span{display:none}
+  .lcdBulkBody{gap:10px;padding:10px 0 14px}
+  .lcdBulkQuick{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px;border-radius:14px}
+  .lcdBulkQuickCopy>b{font-size:13px}.lcdBulkQuickCopy .lcdSmall{margin-top:2px;font-size:11px;line-height:1.3}
+  .lcdBulkQuickActions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .lcdBulkQuickActions .lcdBtn{width:100%;min-width:0;min-height:48px;padding:0 8px;font-size:12px}
+  .lcdBulkWalk{min-width:0}.lcdBulkMapSection{gap:7px}
+  .lcdBulkMapHead{align-items:flex-start;gap:5px;padding:0 2px 6px}
+  .lcdBulkMapHead>div>b{font-size:13px}.lcdBulkGridTitle{font-size:10px}
+  .lcdBulkMapHead>.lcdSmall{max-width:14ch;white-space:normal;text-align:right;font-size:10px;line-height:1.25}
+  .lcdBulkBlueprint{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:1px}
+  .lcdBulkBay{min-height:228px;padding:7px;gap:6px;border-radius:12px}
+  .lcdBulkBayHead{min-height:24px}.lcdBulkBayHead b{font-size:11px}.lcdBulkBayHead small{font-size:9px}
+  .lcdBulkTarget{min-height:112px;border-radius:9px}.lcdBulkTarget.isTopStock{flex-basis:48px;min-height:48px}.lcdBulkTarget.isSelling{min-height:122px}
+  .lcdBulkTargetLabel{padding:5px 6px}.lcdBulkTargetLabel b{font-size:10px}.lcdBulkTargetLabel small{font-size:9px}
+  .lcdBulkTargetEmpty{inset:0 0 25px;gap:4px}.lcdBulkTargetEmpty .lcdI{width:19px;height:19px}.lcdBulkTargetEmpty small{font-size:10px}
+  .lcdBulkTrayDetails>summary,.lcdBulkAdvanced>summary{min-height:46px;padding:0 11px;font-size:12px}
+  .lcdBulkTray{display:flex;align-items:stretch;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 9px 10px;touch-action:pan-x pan-y;scroll-snap-type:x proximity}
+  .lcdBulkAsset{flex:0 0 102px;height:124px;min-height:124px;padding:5px}.lcdBulkAsset.hasError{height:154px}
+  .lcdBulkAssetPick>img,.lcdBulkAssetDone{height:70px}.lcdBulkAsset.hasError .lcdBulkAssetPick>img{height:46px}
+  .lcdBulkAssetName{font-size:10px}.lcdBulkAssetPick>small{font-size:9px}
+  .lcdBulkRemove{top:5px;right:5px;width:40px;height:40px;min-width:40px;min-height:40px}
+  .lcdBulkAdvancedContent{gap:10px;padding:0 10px 11px}
+  .lcdBulkControls{grid-template-columns:1fr 1fr;gap:7px}.lcdBulkSearch{grid-column:1/-1}
+  .lcdBulkField{gap:4px;font-size:9px}.lcdBulkField .lcdInput{min-height:46px;padding:7px 9px;font-size:16px}
+  .lcdBulkTools{gap:7px}.lcdBulkTools .lcdBtn{flex:1;min-height:44px;padding:0 9px;font-size:11px}
+  .lcdBulkFooter{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:7px 0 0}
+  .lcdBulkStatus{grid-column:1/-1;min-height:16px;font-size:10px}
+  .lcdBulkFooter .lcdBtn{min-height:48px;padding:0 10px;font-size:11px}
+  .lcdBulkPublish{min-width:142px;font-size:12px!important}
+}
+@media (max-width:380px){
+  .lcdBulkBlueprint{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lcdBulkBay{min-height:214px;padding:6px}.lcdBulkTarget.isSelling{min-height:112px}
+  .lcdBulkQuickActions .lcdBtn{font-size:11px}.lcdBulkPublish{min-width:128px}
+}
+@media (max-height:520px){
+  #lcdBulkBoard{padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  .lcdBulkHead{gap:8px;padding-bottom:7px}.lcdBulkFaceTitle{font-size:18px}.lcdBulkContext{font-size:10px}
+  .lcdBulkBody{gap:8px;padding:8px 2px 10px}
+  .lcdBulkQuick{gap:10px;padding:8px 10px;border-radius:12px}
+  .lcdBulkQuickCopy>b{font-size:12px}.lcdBulkQuickCopy .lcdSmall{font-size:10px}
+  .lcdBulkQuickActions .lcdBtn{min-height:42px;padding:0 10px;font-size:11px}
+  .lcdBulkMapSection{gap:6px}.lcdBulkMapHead{padding-bottom:5px}.lcdBulkMapHead>div>b{font-size:12px}.lcdBulkMapHead>.lcdSmall{font-size:9px}
+  .lcdBulkBlueprint{flex:0 0 auto;flex-basis:auto;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:7px;height:auto;min-height:0;overflow:visible}
+  .lcdBulkBay{min-height:182px;padding:6px;gap:5px}.lcdBulkBayHead{min-height:22px}.lcdBulkBayHead b{font-size:10px}
+  .lcdBulkTarget{min-height:86px}.lcdBulkTarget.isTopStock{flex-basis:42px;min-height:42px}.lcdBulkTarget.isSelling{min-height:100px}
+  .lcdBulkTargetLabel{padding:4px 5px}.lcdBulkTargetLabel b{font-size:9px}.lcdBulkTargetLabel small{font-size:8px}
+  .lcdBulkTrayDetails>summary,.lcdBulkAdvanced>summary{min-height:40px;font-size:11px}
+  .lcdBulkAsset{height:108px;min-height:108px}.lcdBulkAsset.hasError{height:138px}.lcdBulkAssetPick>img,.lcdBulkAssetDone{height:60px}
+  .lcdBulkAdvancedContent{gap:8px;padding-bottom:9px}.lcdBulkField .lcdInput{min-height:40px}
+  .lcdBulkFooter{gap:7px;padding-top:6px}.lcdBulkFooter .lcdBtn{min-height:42px}.lcdBulkStatus{font-size:9px}
+}
+/* Short landscape screens keep every bay in one swipeable strip above the pinned publish bar. */
+@media (orientation:landscape) and (max-height:520px){
+  .lcdBulkHead{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:2px 2px 5px}
+  .lcdBulkHeading{grid-column:1;grid-row:1}
+  .lcdBulkHead .lcdBulkSummary{grid-column:2;grid-row:1;justify-self:auto}
+  .lcdBulkHead .lcdBulkClose{grid-column:3;grid-row:1;width:auto;height:44px}
+  .lcdBulkHead .lcdBulkContext{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lcdBulkQuick{flex-direction:row;align-items:center;gap:8px;padding:6px 9px}
+  .lcdBulkQuickCopy{flex:1 1 auto}
+  .lcdBulkQuickCopy>b{font-size:11px;line-height:1.15}
+  .lcdBulkQuickCopy .lcdSmall{margin-top:1px;font-size:10px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lcdBulkQuickActions{display:flex;flex:none;gap:6px}
+  .lcdBulkQuickActions .lcdBtn{width:auto;min-height:44px;padding:0 10px;font-size:11px}
+  .lcdBulkFooter{grid-template-columns:minmax(0,1fr) auto auto}
+  .lcdBulkFooter .lcdBulkStatus{grid-column:auto}
+  .lcdBulkMapSection{gap:4px}
+  .lcdBulkMapHead{align-items:center;padding:0 2px 3px}
+  .lcdBulkMapHead>div>b{font-size:11px;line-height:1.1}
+  .lcdBulkGridTitle{font-size:9px}
+  .lcdBulkMapHead>.lcdSmall{max-width:none;overflow:hidden;font-size:9px;line-height:1.1;text-overflow:ellipsis;white-space:nowrap}
+  .lcdBulkTray{display:flex;align-items:stretch;gap:7px;width:100%;height:auto;min-height:0;overflow-x:auto;overflow-y:hidden;padding:0 9px 10px;touch-action:pan-x pan-y;scroll-snap-type:x proximity}
+  .lcdBulkAsset{flex:0 0 102px}
+  .lcdBulkBlueprint{display:flex;flex:0 0 134px;align-items:stretch;gap:6px;height:134px;min-height:134px;overflow-x:auto;overflow-y:hidden;padding:2px;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scroll-snap-type:x mandatory}
+  .lcdBulkBay{flex:0 0 112px;height:128px;min-height:0;gap:4px;padding:5px;scroll-snap-align:start}
+  .lcdBulkBayHead{min-height:18px;padding:0 1px}.lcdBulkBayHead b{font-size:10px}.lcdBulkBayHead small{font-size:8px}
+  .lcdBulkTarget{min-height:0;border-radius:7px}
+  .lcdBulkTarget.isTopStock{flex:0 0 30px;min-height:30px}
+  .lcdBulkTarget.isSelling{flex:1 1 52px;min-height:48px}
+  .lcdBulkTargetLabel{gap:0;padding:3px 4px}.lcdBulkTargetLabel b{font-size:8px}.lcdBulkTargetLabel small{font-size:7px}
+  .lcdBulkTargetEmpty{inset:0 0 18px;gap:1px}.lcdBulkTargetEmpty .lcdI{width:15px;height:15px}.lcdBulkTargetEmpty small{font-size:8px}
+}
+/* Walk capture is a one-handed camera pass: one shutter press advances to the next mapped bay. */
+.lcdWalkOverlay{position:fixed;inset:0;z-index:calc(var(--z-dialog) + 2);display:grid;place-items:center;padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));background:rgba(5,7,10,.92);touch-action:pan-x pan-y}
+.lcdWalkSetup{display:flex;flex-direction:column;gap:18px;width:min(560px,100%);max-height:100%;overflow:auto;padding:22px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.lcdWalkSetupHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.lcdWalkSetupHead>div{min-width:0}.lcdWalkSetupHead h2,.lcdWalkSetup>h2{margin:0 0 7px;font-size:23px;line-height:1.15;letter-spacing:-.025em}.lcdWalkSetupHead .lcdSmall{max-width:42ch}
+.lcdWalkSetupFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lcdWalkSetupFields .lcdBulkField:first-child{grid-column:1/-1}.lcdWalkSetupFields .lcdInput{min-height:48px;font-size:16px}
+.lcdWalkSetupSummary{padding:15px;border:1px solid rgba(253,222,7,.28);border-radius:13px;background:rgba(253,222,7,.08);color:#fff4a5;font-size:14px;line-height:1.45}
+.lcdWalkSetup .lcdWalkCameraError{position:static;transform:none;width:auto;padding:12px;border-color:rgba(248,113,113,.32);text-align:left}
+.lcdWalkHistoryHint{padding-left:2px}.lcdWalkSetupActions{display:flex;align-items:center;justify-content:flex-end;gap:10px}.lcdWalkSetupActions .lcdBtn{min-height:52px}.lcdWalkSetupPrimary{min-width:170px}.lcdWalkPickerHint{margin-top:-9px}
+.lcdWalkCamera{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;height:100%;min-width:0;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));background:#080a0d;color:#fff;overflow:hidden}
+.lcdWalkCameraHead{display:flex;align-items:center;gap:13px;flex:none;min-height:48px}.lcdWalkExit{width:46px;height:46px;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.lcdWalkProgress{display:flex;flex:1;flex-direction:column;gap:6px;min-width:0}.lcdWalkProgressText{font:700 11px var(--lcd-mono);letter-spacing:.08em;color:#fff}.lcdWalkProgressTrack{display:block;height:4px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.16)}.lcdWalkProgressBar{display:block;width:0;height:100%;border-radius:inherit;background:var(--lcd-acc);transition:width .18s ease}
+.lcdWalkShotCount{flex:none;min-width:58px;color:#d9dce1;text-align:right;font-size:12px;font-weight:650;white-space:nowrap}
+.lcdWalkView{position:relative;display:grid;flex:1;place-items:center;min-height:0;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:18px;background:radial-gradient(ellipse at center,#252a30,#111419 72%)}
+.lcdWalkView video{display:block;width:100%;height:100%;object-fit:contain;background:#050607}.lcdWalkTargetPill{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:3px;max-width:calc(100% - 28px);padding:10px 13px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:rgba(8,10,13,.78);backdrop-filter:blur(10px);pointer-events:none}
+.lcdWalkPortraitPrompt{display:none}
+body.mobile .lcdWalkView{align-self:center;max-width:100%;margin-block:auto;aspect-ratio:3/4}
+body.mobile .lcdWalkView video{object-fit:contain}
+@media (orientation:landscape){body.mobile .lcdWalkPortraitPrompt{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:24px;background:#080a0d;color:#fff;text-align:center;font-size:18px;font-weight:700}body.mobile .lcdWalkView video{visibility:hidden}}
+@media (orientation:portrait){
+  body.mobile .lcdWalkCamera{gap:6px;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  body.mobile .lcdWalkCameraHead{min-height:38px;gap:8px}
+  body.mobile .lcdWalkView{width:100%;min-height:0;border-radius:12px}
+  body.mobile .lcdWalkCameraFoot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(58px,auto) minmax(64px,auto);gap:5px;min-height:0;width:100%}
+  body.mobile .lcdWalkCameraFoot .lcdBtn{min-width:0!important;width:100%;min-height:54px;padding:4px!important;font-size:11px;line-height:1.1;white-space:normal}
+  body.mobile .lcdWalkShutter{grid-column:2/4;grid-row:2;justify-self:center;width:66px!important;height:66px!important;min-width:66px!important;min-height:66px!important}
+  body.mobile .lcdWalkFinish{min-width:0!important}
+  body.mobile .lcdWalkShotStrip{height:44px}
+  body.mobile .lcdWalkShotStrip:empty{height:0}
+  body.mobile .lcdWalkSingle .lcdWalkCameraFoot{display:flex;justify-content:center;gap:18px}
+  body.mobile .lcdWalkSingle .lcdWalkCameraFoot .lcdWalkWide{width:auto;min-width:112px!important}
+}
+.lcdWalkTargetName{font:700 14px var(--lcd-mono);color:var(--lcd-acc)}.lcdWalkTargetCategory{overflow:hidden;color:#e2e4e8;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.lcdWalkCameraError{position:absolute;left:50%;top:50%;width:min(420px,calc(100% - 40px));transform:translate(-50%,-50%);padding:14px;border:1px solid rgba(255,255,255,.15);border-radius:13px;background:rgba(8,10,13,.9);text-align:center;color:#fff}
+.lcdWalkFallback{position:absolute;left:50%;top:calc(50% + 55px);transform:translateX(-50%);min-height:48px;white-space:nowrap}
+.lcdWalkShotStrip{display:flex;flex:none;align-items:center;gap:8px;height:66px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}.lcdWalkShotStrip:empty{height:2px}.lcdWalkShotThumb{position:relative;flex:none;width:56px;height:56px;overflow:hidden;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:#1a1d22}.lcdWalkShotThumb img{width:100%;height:100%;object-fit:cover}.lcdWalkShotThumb small{position:absolute;right:2px;bottom:2px;left:2px;overflow:hidden;padding:2px 3px;border-radius:4px;background:rgba(0,0,0,.76);color:#fff;font:8px var(--lcd-mono);text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.lcdWalkCameraFoot{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;min-height:78px}.lcdWalkCameraFoot .lcdBtn{min-height:48px;padding:0 13px}.lcdWalkShutter{display:flex!important;flex-direction:column;gap:4px!important;width:78px;height:78px;min-width:78px!important;min-height:78px!important;padding:0!important;border:4px solid #fff!important;border-radius:50%!important;background:var(--lcd-acc)!important;color:#19180d!important;box-shadow:0 0 0 5px rgba(255,255,255,.16)}.lcdWalkShutter .lcdI{width:25px;height:25px}.lcdWalkShutter span{font-size:10px}.lcdWalkFinish{min-width:146px!important}
+.lcdWalkCamera :focus-visible,.lcdWalkSetup :focus-visible{outline:2px solid var(--lcd-acc);outline-offset:3px}
+@media (max-width:760px){
+  .lcdBulkWalk{flex:1.25 1 120px;min-width:118px;min-height:48px}
+  .lcdWalkOverlay{padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+  .lcdWalkSetup{gap:15px;padding:18px;border-radius:18px}.lcdWalkSetupHead h2,.lcdWalkSetup>h2{font-size:21px}.lcdWalkSetupFields{grid-template-columns:1fr;gap:9px}.lcdWalkSetupFields .lcdBulkField:first-child{grid-column:auto}.lcdWalkSetupFields .lcdInput{min-height:48px}.lcdWalkSetupActions{flex-direction:column-reverse;align-items:stretch}.lcdWalkSetupActions .lcdBtn{width:100%;min-height:50px}.lcdWalkPickerHint{margin-top:-7px}
+  .lcdWalkCamera{gap:8px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}.lcdWalkCameraHead{gap:9px;min-height:44px}.lcdWalkExit{width:44px;height:44px}.lcdWalkShotCount{min-width:48px;font-size:11px}.lcdWalkView{border-radius:13px}.lcdWalkTargetPill{top:9px;left:9px;padding:8px 10px}.lcdWalkShotStrip{height:57px}.lcdWalkShotThumb{width:48px;height:48px}.lcdWalkCameraFoot{gap:5px;min-height:72px}.lcdWalkCameraFoot .lcdBtn{min-height:46px;padding:0 8px;font-size:11px}.lcdWalkShutter{width:70px;height:70px;min-width:70px!important;min-height:70px!important}.lcdWalkShutter .lcdI{width:23px;height:23px}.lcdWalkFinish{min-width:118px!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .lcdWalkOverlay:not(.lcdWalkCamera){padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  .lcdWalkSetup{gap:7px;padding:10px 14px}.lcdWalkSetupHead h2,.lcdWalkSetup>h2{margin-bottom:3px;font-size:17px}.lcdWalkSetupHead .lcdSmall{max-width:none;font-size:11px;line-height:1.25}
+  .lcdWalkSetupFields{grid-template-columns:1fr 1fr 1fr;gap:7px}.lcdWalkSetupFields .lcdBulkField:first-child{grid-column:auto}.lcdWalkSetupFields .lcdInput{min-height:42px}
+  .lcdWalkSetupSummary{padding:7px 10px;font-size:12px;line-height:1.25}.lcdWalkHistoryHint,.lcdWalkPickerHint{font-size:10px;line-height:1.25}.lcdWalkPickerHint{margin-top:0}
+  .lcdWalkSetupActions{flex-direction:row;align-items:center;gap:7px}.lcdWalkSetupActions .lcdBtn{width:auto;min-height:44px}.lcdWalkSetupPrimary{min-width:140px}
+  .lcdWalkCamera{gap:5px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(4px + env(safe-area-inset-bottom))}.lcdWalkCameraHead{min-height:36px}.lcdWalkExit{width:38px;height:38px}.lcdWalkView{min-height:100px;border-radius:10px}.lcdWalkShotStrip{height:42px}.lcdWalkShotThumb{width:36px;height:36px}.lcdWalkCameraFoot{min-height:54px}.lcdWalkCameraFoot .lcdBtn{min-height:40px}.lcdWalkShutter{width:52px;height:52px;min-width:52px!important;min-height:52px!important;border-width:3px!important}.lcdWalkShutter .lcdI{width:18px;height:18px}.lcdWalkShutter span{font-size:8px}
+}
+#lcdDock .lcdDockPhotos{border-color:rgba(253,222,7,.24);background:rgba(253,222,7,.10);color:var(--lcd-acc)}
+#lcdDock .lcdDockPhotos:hover,#lcdDock .lcdDockPhotos:focus-visible{background:var(--lcd-acc);color:var(--lcd-acc-ink)}
+.lcdWorkAssignments{width:min(760px,100%)}
+.lcdWorkCreate{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid rgba(253,222,7,.25);border-radius:14px;background:rgba(253,222,7,.045)}
+.lcdWorkCreate h3,.lcdWorkListHead h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-size:14px}
+.lcdWorkCreate h3 span{font-size:10px;color:var(--lcd-acc)}
+.lcdWorkCreate .lcdField{margin:0}
+.lcdWorkSummary{margin:0;padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.04);line-height:1.4}
+.lcdWorkListHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid var(--lcd-line)}
+.lcdWorkTask{display:flex;flex-direction:column;gap:9px;padding:13px;border:1px solid var(--lcd-line);border-radius:13px;background:rgba(255,255,255,.035)}
+.lcdWorkTask.isFollowup{border-color:rgba(251,191,36,.58);background:rgba(251,191,36,.055)}
+.lcdWorkTaskMain{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.lcdWorkTaskMain>div{display:flex;flex-direction:column;gap:3px;min-width:0}.lcdWorkTaskMain>div>b{font-size:14px}.lcdWorkTaskMain>div>.lcdSmall{line-height:1.35}
+.lcdWorkStatus{flex:none;padding:5px 8px;border:1px solid var(--lcd-line);border-radius:999px;color:var(--lcd-mute);font-size:10px;font-weight:750;white-space:nowrap}
+.lcdWorkStatus.needs_follow_up{border-color:rgba(251,191,36,.55);color:#ffe28a}.lcdWorkStatus.complete{border-color:rgba(74,222,128,.42);color:#86efac}.lcdWorkStatus.resolved{color:#b7bbc4}
+.lcdWorkTaskActions,.lcdWorkTaskManage{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.lcdWorkTaskManage{padding-top:7px;border-top:1px solid var(--lcd-line)}
+.lcdWorkReassign{flex:1;min-width:180px;min-height:40px}.lcdWorkTask .lcdBtn{min-height:40px}.lcdWorkEmpty{padding:14px;border:1px dashed var(--lcd-line);border-radius:12px}
+@media (max-width:760px){
+  .lcdWorkCreate{padding:11px}.lcdWorkTask{padding:11px}.lcdWorkTaskMain{flex-direction:column;gap:8px}.lcdWorkStatus{align-self:flex-start}.lcdWorkTaskActions .lcdBtn{flex:1 1 130px}.lcdWorkTaskManage{align-items:stretch}.lcdWorkReassign{min-width:0;width:100%}.lcdWorkTaskManage .lcdBtn{width:100%}
+}
+/* Native bay camera: one big shutter that opens the phone's Camera app; the view shows the last photo, whole and uncropped */
+.lcdWalkNative .lcdWalkView{flex:1 1 auto;width:100%;max-height:100%;aspect-ratio:auto}
+.lcdWalkNative .lcdWalkLastShot{display:block;width:100%;height:100%;object-fit:contain;background:#050607}
+.lcdWalkNative .lcdWalkHint{position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:10px 12px;border-radius:12px;background:rgba(8,10,13,.82);color:#fff;text-align:center}
+.lcdWalkNativeMain{display:flex;flex:none;justify-content:center}
+.lcdWalkNative .lcdWalkNativeShot{width:100%;max-width:520px;min-height:64px!important;padding:8px 16px!important;border-radius:16px;font-size:16px!important;font-weight:750;line-height:1.2;white-space:normal}
+body.mobile .lcdWalkNative .lcdWalkView{aspect-ratio:auto}
+body.mobile .lcdWalkNative .lcdWalkCameraFoot{grid-template-rows:auto}
+body.mobile .lcdWalkSingle.lcdWalkNative .lcdWalkCameraFoot{display:flex;justify-content:center}
+
+/* Menu and overlay interaction polish: keep the existing LCD look while making every action easy to reach. */
+body.lcdApp{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.lcdApp :is(button,a[href],input,select,textarea,[role="button"]):focus-visible{outline:2px solid var(--lcd-acc);outline-offset:3px;box-shadow:0 0 0 3px rgba(253,222,7,.18)}
+#lcdDock{max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));touch-action:manipulation}
+#lcdDock .lcdDockMenu{min-width:96px;min-height:48px;justify-content:center;touch-action:manipulation}
+#lcdDock .lcdDockMenu .lcdI{width:20px;height:20px}
+body.lcdTouch #lcdDock .lcdDockMenu{min-width:56px}
+#lcdPanel{box-sizing:border-box;min-height:0;overflow:hidden;overscroll-behavior:contain}
+#lcdPanel>.lcdPanelHead{flex:none}
+#lcdPanel>.lcdPanelBody{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#lcdPanel .lcdItem{min-height:48px}
+body.lcdTouch #lcdPanel .lcdItem{min-height:50px}
+@media (orientation:portrait){
+  body.lcdTouch #lcdPanel{max-height:min(80dvh,calc(var(--lcd-vvh,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+}
+@media (prefers-reduced-motion:reduce){
+  body.lcdApp :is(#lcdPanel,#lcdScrim,#lcdCard,#lcdEditor,#lcdPreview,#lcdQuickUpload,#lcdPhotoInbox){animation-duration:.01ms!important;animation-iteration-count:1!important}
+  body.lcdApp .lcdUi,body.lcdApp .lcdUi *{scroll-behavior:auto;transition-duration:.01ms!important}
+}

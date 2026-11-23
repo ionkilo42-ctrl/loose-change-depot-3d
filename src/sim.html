@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Loose Change Depot — Cashier Simulator</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" sizes="16x16" href="/assets/brand/icon_16.png" type="image/png">
+<link rel="icon" sizes="32x32" href="/assets/brand/icon_32.png" type="image/png">
+<link rel="icon" sizes="48x48" href="/assets/brand/icon_48.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/icon_180.png">
+<style>
+:root{--y:#FDDE07;--y2:#fff1a3;--k:#000;--k2:#111;--k3:#252525;--w:#fff;--g:#2ecc71;--r:#ff4d4d;--b:#4da3ff;--paper:#fffdf3;--rad:12px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--k);color:var(--w);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 12px;background:var(--y);color:var(--k);font-weight:700;touch-action:manipulation;transition:transform .08s,filter .15s}
+button:active{transform:scale(.95)}button:disabled{opacity:.4;cursor:default}
+button.alt{background:var(--k3);color:var(--y);border:1px solid #444}button.red{background:var(--r);color:#fff}button.grn{background:var(--g);color:#06230f}button.blu{background:var(--b);color:#00142b}
+.hidden{display:none!important}
+#app{max-width:1280px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+#hud{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--y);color:var(--k);padding:6px 10px;position:sticky;top:0;z-index:20;box-shadow:0 3px 0 #000}
+#hud .logo{font-weight:900;letter-spacing:-.5px;font-size:17px;display:flex;align-items:center;gap:6px}
+#hud .logo .lcMark{width:28px;height:28px;display:inline-block;object-fit:contain;background:#111;padding:0;border:1px solid var(--k);border-radius:6px}
+#hud .chip{background:rgba(0,0,0,.1);border-radius:8px;padding:3px 7px;font-weight:700;font-size:13px;white-space:nowrap}
+#hud .sp{flex:1}
+#hud button{padding:5px 9px;background:var(--k);color:var(--y);font-size:13px}
+#stressbar{width:70px;height:10px;background:rgba(0,0,0,.2);border-radius:5px;overflow:hidden;display:inline-block;vertical-align:middle}
+#stressbar b{display:block;height:100%;background:linear-gradient(90deg,#2ecc71,#ffb000,#ff3b3b);width:0;transition:width .4s}
+#game{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;padding:10px;flex:1}
+@media(max-width:820px){#game{grid-template-columns:1fr;padding:6px;gap:6px}}
+#game>*{min-width:0}
+.panel{background:var(--k2);border:2px solid #333;border-radius:var(--rad);padding:10px;position:relative}
+#store{background:linear-gradient(#232323,#191919);overflow:hidden}
+#shelves{height:34px;background:repeating-linear-gradient(90deg,#3a3a3a 0 3px,transparent 3px 60px),linear-gradient(#333,#262626);border-radius:8px;display:flex;align-items:flex-end;gap:2px;padding:0 6px;font-size:18px;overflow:hidden;white-space:nowrap;opacity:.8}
+#queue{display:flex;gap:4px;align-items:flex-end;min-height:34px;margin:6px 0;font-size:24px;overflow:hidden}
+#queue span{animation:bob 1.6s infinite ease-in-out;display:inline-block}
+#queue span:nth-child(2n){animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-3px)}}
+#cust{display:flex;gap:10px;align-items:flex-start;min-height:112px}
+#face{font-size:58px;line-height:1;filter:drop-shadow(0 4px 0 #000);transition:transform .3s}
+#face.in{animation:walkin .5s}@keyframes walkin{from{transform:translateX(-120px);opacity:0}}
+#face.mad{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#bubble{background:var(--w);color:var(--k);border-radius:14px;padding:9px 11px;position:relative;flex:1;min-height:48px;font-size:14px}
+#bubble:before{content:"";position:absolute;left:-8px;top:16px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+#bubble .who{font-weight:800;font-size:12px;color:#7a6400;display:block}
+#patience{height:6px;background:#333;border-radius:3px;margin-top:6px;overflow:hidden}#patience b{display:block;height:100%;background:var(--g);transition:width .3s}
+#replies{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+#replies button{font-size:12px;padding:6px 9px}
+#replies .p{background:#c9f7d8}#replies .n{background:#eee}#replies .s{background:#ffd0d0}
+#basket{position:absolute;right:10px;top:46px;font-size:26px;opacity:.85}
+#basket .peek{font-size:13px;position:absolute;bottom:2px;left:6px;animation:peek 2.2s infinite}
+@keyframes peek{0%,70%{opacity:0}80%,100%{opacity:1}}
+#beltwrap{margin-top:8px;background:#0c0c0c;border-radius:10px;padding:6px;border:2px solid #333}
+#belt{display:flex;gap:6px;min-height:92px;overflow-x:auto;padding:6px 4px;background:repeating-linear-gradient(90deg,#2b2b2b 0 14px,#232323 14px 28px);background-size:28px 100%;animation:roll 1.2s linear infinite;border-radius:6px;scrollbar-width:thin}
+@keyframes roll{to{background-position:-28px 0}}
+.item{flex:0 0 auto;width:74px;height:80px;background:var(--paper);color:var(--k);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer;box-shadow:0 3px 0 #999;animation:slidein .45s ease-out;user-select:none;text-align:center}
+.item:hover{filter:brightness(1.07)}.item:active{transform:scale(.94)}
+@keyframes slidein{from{transform:translateX(220px);opacity:0}}
+.item .e{font-size:30px;line-height:1}.item .n{font-size:9.5px;font-weight:700;line-height:1.05;padding:0 2px;max-height:21px;overflow:hidden}
+.item .bc{font-size:7px;letter-spacing:.5px;color:#666;font-family:monospace}
+.item .bc.bars{height:7px;width:44px;background:repeating-linear-gradient(90deg,#000 0 1px,#fff 1px 2px,#000 2px 4px,#fff 4px 5px)}
+.item .tag{position:absolute;top:-6px;right:-6px;font-size:9px;background:var(--k);color:var(--y);border-radius:6px;padding:1px 4px;font-weight:800}
+.item .tag.cl{background:#ff8c00;color:#000;transform:rotate(8deg)}.item .tag.dm{background:var(--r);color:#fff}.item .tag.pl{background:var(--g);color:#000}.item .tag.ag{background:#a64dff;color:#fff}
+#beltmsg{font-size:12px;color:#aaa;padding:2px 4px}
+#reg{display:flex;flex-direction:column;gap:8px}
+#screen{background:#0b1d12;border:3px solid #444;border-radius:10px;padding:8px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#8dffb0;font-size:12.5px;min-height:150px;max-height:240px;overflow:auto}
+#screen .ln{display:flex;justify-content:space-between;gap:6px;padding:1px 3px;border-radius:3px;cursor:pointer}
+#screen .ln.sel{background:#1f5c35}#screen .ln.void{text-decoration:line-through;color:#3f8}
+#screen .ln.disc{color:#ffd166}
+#totals{font-family:ui-monospace,Menlo,monospace;background:#000;border-radius:8px;padding:6px 10px;display:grid;grid-template-columns:1fr auto;font-size:13px;color:#ddd}
+#totals .big{font-size:22px;color:var(--y);font-weight:800}
+#btns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#btns button{font-size:12px;padding:8px 4px;min-height:40px}
+@media(max-width:820px){#btns button{font-size:11px}}
+#paper{background:var(--paper);color:#222;font-family:ui-monospace,monospace;font-size:10.5px;border-radius:0 0 6px 6px;max-height:0;overflow:hidden;transition:max-height 1.2s;padding:0 10px;white-space:pre;position:relative}
+#paper.show{max-height:260px;padding:6px 10px;overflow:auto}
+#printer{background:#333;height:10px;border-radius:6px 6px 0 0;position:relative}#printer:after{content:"";position:absolute;left:10%;right:10%;top:4px;height:3px;background:#000;border-radius:2px}
+#tray{display:flex;gap:6px;align-items:center;font-size:12px;color:#bbb;flex-wrap:wrap}
+#tray .tip{background:#2a2a2a;border-radius:8px;padding:4px 8px}
+#ov{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.66);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px;backdrop-filter:blur(2px)}
+#modal{background:var(--k2);border:3px solid var(--y);border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:14px;animation:pop .25s}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#modal h2{margin:0 0 8px;color:var(--y);font-size:20px}#modal h3{color:var(--y2);margin:10px 0 5px;font-size:15px}
+#modal p{margin:6px 0;line-height:1.4}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.row>button{flex:1}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.kp button{font-size:20px;padding:12px 0;background:#333;color:#fff}
+.kpd{background:#000;color:#8dffb0;font-family:monospace;font-size:26px;text-align:right;padding:8px 12px;border-radius:8px;min-height:46px}
+.drawer{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.den{border-radius:8px;padding:8px 2px;text-align:center;font-weight:800;color:#000;position:relative;user-select:none;cursor:pointer;min-height:56px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 3px 0 rgba(0,0,0,.5)}
+.den.bill{background:linear-gradient(#b7e4a8,#8cc57a);border:2px dashed #4f7f45}
+.den.coin{background:radial-gradient(circle at 35% 30%,#fff,#c9c9c9 55%,#8a8a8a);border-radius:50%;aspect-ratio:1;max-width:72px;margin:auto;width:100%}
+.den.coin.p{background:radial-gradient(circle at 35% 30%,#ffd7b0,#c47a3a 60%,#7a4417)}
+.den small{font-size:10px;font-weight:600;opacity:.75}
+.den:active{transform:scale(.93)}
+.idcard{background:linear-gradient(135deg,#e8f1ff,#b8d2ff);color:#123;border-radius:12px;padding:10px;display:flex;gap:10px;font-size:13px;border:2px solid #6a8fd8}
+.idcard .ph{font-size:48px;background:#fff;border-radius:8px;padding:2px 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ach{display:flex;gap:8px;align-items:center;padding:5px;border-radius:8px;background:#262626;margin:3px 0;font-size:13px}.ach.on{background:#3b3400;color:var(--y2)}.ach .i{font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px}.cal div{background:#262626;border-radius:5px;padding:4px 2px;text-align:center;min-height:40px}.cal .today{outline:2px solid var(--y)}.cal .hol{background:#3b3400}
+.upg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;background:#262626;border-radius:8px;margin:5px 0}
+.bar{height:12px;background:#333;border-radius:6px;overflow:hidden}.bar b{display:block;height:100%;background:var(--y);width:0;transition:width linear}
+table.sum{width:100%;border-collapse:collapse;font-size:14px}table.sum td{padding:4px;border-bottom:1px solid #333}table.sum td:last-child{text-align:right;font-weight:700}
+.stars{color:var(--y);font-size:22px;letter-spacing:2px}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:58px;z-index:60;display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:none;width:94%;max-width:420px}
+.toast{background:var(--k);border:2px solid var(--y);color:var(--y2);border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;animation:tin .25s,tout .4s 2.4s forwards;text-align:center}
+.toast.bad{border-color:var(--r);color:#ffc0c0}.toast.good{border-color:var(--g);color:#c9ffd9}
+@keyframes tin{from{transform:translateY(-12px);opacity:0}}@keyframes tout{to{opacity:0;transform:translateY(-10px)}}
+.float{position:fixed;font-weight:900;color:var(--g);pointer-events:none;z-index:70;animation:flo 1s forwards;font-size:18px;text-shadow:0 2px 0 #000}
+@keyframes flo{to{transform:translateY(-50px);opacity:0}}
+#flicker{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:45;pointer-events:none;opacity:0}
+#flicker.on{animation:flk 2.2s}@keyframes flk{0%,8%,16%,40%{opacity:.85}4%,12%,30%,100%{opacity:0}}
+#spill{position:absolute;left:12px;bottom:6px;font-size:28px;cursor:pointer;animation:bob 1s infinite}
+#sticky{position:fixed;right:12px;bottom:12px;z-index:40;width:250px;background:#fff59d;color:#333;padding:12px 12px 8px;box-shadow:0 8px 18px rgba(0,0,0,.5);transform:rotate(-2deg);font-family:"Marker Felt","Comic Sans MS","Segoe Print",cursive;font-size:14px;border-radius:2px}
+#sticky b{display:block;margin-bottom:4px}#sticky button{font-size:11px;padding:4px 8px;margin-top:6px;background:#333;color:#fff59d}
+@media(max-width:820px){#sticky{left:8px;right:8px;width:auto;bottom:8px}}
+#title{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:radial-gradient(circle at 50% 30%,#3a3000,#000 70%);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#title .card{max-width:480px;width:100%;text-align:center;margin:auto 0;padding:8px 0 16px}
+#title h1{font-size:34px;line-height:1;margin:6px 0;color:var(--y);text-shadow:0 4px 0 #000,0 0 30px rgba(253,222,7,.4)}
+#title .sign{display:inline-block;background:var(--y);color:#000;font-weight:900;padding:10px 18px;border-radius:10px;font-size:22px;transform:rotate(-2deg);box-shadow:0 6px 0 #000}
+#title .brandLockup{display:block;width:min(420px,94vw);height:auto;margin:0 auto 10px}
+#title .menu{display:flex;flex-direction:column;gap:8px;margin-top:14px}#title .menu button{font-size:17px;padding:13px}
+.sub{color:#bbb;font-size:13px}
+.seg{display:flex;gap:4px}.seg button{flex:1;background:#333;color:#ddd;font-size:13px}.seg button.on{background:var(--y);color:#000}
+
+@media(max-height:700px){#title h1{font-size:28px}#title .sign{font-size:18px;padding:8px 14px}#title .menu{gap:6px;margin-top:10px}#title .menu button{padding:10px;font-size:16px}#title .hero{font-size:34px!important;margin:6px!important}}
+#ov{align-items:flex-start;overflow-y:auto;z-index:90}#toasts{z-index:95}#modal{margin:auto 0;max-height:none}
+@media(max-width:820px){#toasts{top:4px;max-width:96%;gap:3px}.toast{font-size:12px;padding:4px 10px;animation:tin .2s,tout .3s 1.9s forwards;opacity:.97}.toast:nth-last-child(n+3){display:none}}
+@media(max-width:820px){#basket{top:40px;font-size:22px}#face{font-size:48px}}
+.ei,.ef{pointer-events:none}
+kbd{background:#333;border-radius:4px;padding:1px 5px;font-size:12px;border:1px solid #555}
+
+/* v-next cosmetic fixes */
+@media(min-width:821px){#toasts{top:auto;bottom:14px;left:25%;width:46%;max-width:440px;flex-direction:column-reverse}}
+button .ei,button .ef{vertical-align:-.28em}
+#hud button .ei,#hud button .ef{vertical-align:-.3em}
+#shelves{height:30px;font-size:15px;gap:9px;opacity:.55;padding:0 10px;filter:saturate(.7)}
+#shelves .gap{display:inline-block;width:15px;height:4px;background:#555;border-radius:2px;align-self:flex-end;margin-bottom:6px}
+#bgStore{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;filter:blur(5px);opacity:.22}
+body.mo #toasts{left:12px;transform:none;width:250px}
+body{background-color:transparent}html{background:#141414}
+.inv td,.inv th{padding:3px 6px;font-size:12px;text-align:left}.inv{width:100%;border-collapse:collapse}.inv tr:nth-child(2n){background:rgba(255,255,255,.04)}
+</style></head>
+<body>
+<div id="app">
+ <div id="hud">
+  <div class="logo"><img class="lcMark" src="/assets/brand/monogram_from_original_gif.png" alt="Loose Change Depot monogram"> Cashier Sim</div>
+  <span class="chip" id="hDay">Day 1</span><span class="chip" id="hDate"></span>
+  <span class="chip" id="hClock">⏱ 4:00</span><span class="chip" id="hMoney">💵 $0.00</span>
+  <span class="chip" id="hRep">⭐ 3.0</span>
+  <span class="chip">😰 <span id="stressbar"><b></b></span></span>
+  <span class="sp"></span>
+  <button id="bMute" title="Mute (M)">🔊</button><button id="bPause" title="Pause (Esc)">⏸</button>
+ </div>
+ <div id="game">
+  <div>
+   <div class="panel" id="store">
+    <div id="shelves"></div>
+    <div id="queue"></div>
+    <div id="cust"><div id="face">🙂</div><div style="flex:1"><div id="bubble"><span class="who" id="who"></span><span id="say">Register is open!</span></div><div id="patience"><b style="width:100%"></b></div><div id="replies"></div></div></div>
+    <div id="basket" class="hidden" title="Customer's cart">🛒<span class="peek">👀</span></div>
+    <div id="spill" class="hidden" title="Spill! Tap Cleanup">💦</div>
+   </div>
+   <div id="beltwrap"><div id="belt"></div><div id="beltmsg">Tap items to scan</div></div>
+  </div>
+  <div class="panel" id="reg">
+   <div id="screen"></div>
+   <div id="totals"><span>Subtotal</span><span id="tSub">$0.00</span><span>Discounts</span><span id="tDisc">-$0.00</span><span>Tax (6.625%)</span><span id="tTax">$0.00</span><span class="big">TOTAL</span><span class="big" id="tTot">$0.00</span></div>
+   <div id="btns">
+    <button id="bTotal" class="grn" title="Enter">TOTAL ⏎</button>
+    <button id="bVoid" class="alt" title="V">Void Item</button>
+    <button id="bVoidT" class="alt">Void Txn</button>
+    <button id="bSusp" class="alt" title="S">Suspend</button>
+    <button id="bResume" class="alt" title="R">Resume</button>
+    <button id="bOverride" class="alt" title="O">Price Ovrd</button>
+    <button id="bBob" class="alt" title="B">Bottom of Basket</button>
+    <button id="bMgr" class="alt" title="G">Call Mgr</button>
+    <button id="bPlu" class="alt" title="P">PLU Lookup</button>
+    <button id="bClean" class="alt" title="C">Cleanup</button>
+    <button id="bTape" class="alt">Change Roll</button>
+    <button id="bJam" class="alt" title="J">Clean Scanner</button>
+   </div>
+   <div><div id="printer"></div><div id="paper"></div></div>
+   <div id="tray"><span class="tip">🧾 Tape: <b id="tapeLeft">20</b></span><span class="tip">🛍 Bags: free</span><span class="tip" id="drawerTip">🗃 Drawer: $0</span><span class="tip">🫙 Tips: <b id="tipJar">$0.00</b></span></div>
+  </div>
+ </div>
+</div>
+<div id="toasts"></div><div id="flicker"></div>
+<div id="sticky" class="hidden"><b>📌 Register Tips</b><span id="stickyTxt"></span><br><button id="stickyNext">Got it</button> <button id="stickyOff">Hide tips</button></div>
+<div id="ov" class="hidden"><div id="modal"></div></div>
+<canvas id="bgStore" aria-hidden="true"></canvas>
+<div id="title"><div class="card">
+ <img class="brandLockup" src="/assets/brand/lockup_original_crop.png" alt="Loose Change Depot">
+ <h1>Cashier Simulator</h1>
+ <div class="sub">Cashier training sim • fictional store, not affiliated with any retailer</div>
+ <div class="hero" style="font-size:44px;margin:10px">🛒🧑‍💼💵🧾</div>
+ <div class="menu">
+  <button id="tPlay">▶ Clock In</button>
+  <button id="tEndless" class="alt">♾ Endless Shift</button>
+  <button id="tShop" class="alt">🛠 Break Room (Upgrades)</button>
+  <button id="tAch" class="alt">🏆 Achievements</button>
+  <button id="tFr" class="alt">🚚 Work Freight (off register)</button>
+  <button id="tInv" class="alt">📦 Stockroom &amp; Inventory</button>
+  <button id="tCal" class="alt">📅 Calendar</button>
+  <button id="tHow" class="alt">❓ How to Play</button>
+  <button id="tSet" class="alt">⚙ Settings</button>
+ </div>
+ <p class="sub" id="tSave"></p><p class="sub">🔊 Sound is soft by default • press M or the speaker icon in-game to mute</p>
+</div></div>
+<script>
+/* ============ ICON FALLBACK (old Windows / missing emoji fonts) ============ */
+(function(){
+ const LBL={'🍞':'BRD','🥜':'PNT','🧀':'CHZ','🍜':'NDL','🥫':'CAN','🥣':'BWL','🥚':'EGG','🥛':'MLK','🌭':'HOT','🍕':'PIZ','🍝':'PST','🫙':'JAR','🍚':'RCE','🫘':'BNS','🐟':'FSH','🍵':'TEA','🥞':'PAN','🍯':'HNY','🧈':'BTR','🥄':'SPN','🍨':'ICE','🧇':'WAF','🍘':'CRK','🥤':'SDA','💧':'H2O','🧃':'JCE','🍪':'CKE','🍿':'PCN','🥩':'MT','🥒':'PKL','🌶️':'HOT','🥓':'BCN','🍫':'CHO','🍬':'CDY','🍌':'BAN','🍎':'APL','🧅':'ONI','🥔':'POT','🍋':'LEM','🥑':'AVO','🍅':'TOM','🧻':'TP','🧽':'SPG','🧺':'BSK','🧴':'BTL','🗑️':'BAG','💡':'BLB','🔋':'BAT','🥡':'FOL','🌸':'FLR','🕯️':'CDL','🩶':'TPE','🪥':'BRS','🩹':'AID','💊':'MED','🧼':'SOP','🪒':'RZR','💅':'NAL','💄':'LIP','🎀':'BOW','🫧':'BUB','⚽':'BAL','🖍️':'CRY','🎈':'BLN','🎁':'GFT','💌':'CRD','🍽️':'PLT','✨':'GLO','🚗':'CAR','🃏':'CRD','🐕':'DOG','🐈':'CAT','🪣':'PAL','🛢️':'OIL','🔌':'PLG','👓':'GLS','🧦':'SCK','🩴':'FLP','☂️':'UMB','📓':'NTE','🖊️':'PEN','✉️':'ENV','🚬':'SMK','🔥':'LTR','🎨':'PNT','🟪':'GUM','🧪':'SYR','🎃':'PMP','🎭':'MSK','🕸️':'WEB','🥧':'PIE','🎄':'TRE','🍭':'POP','🥳':'HAT','📯':'HRN','💝':'HRT','🇺🇸':'USA','🎆':'FWK','🐣':'CHK',
+  '🛒':'CART','💵':'$','💳':'CARD','🧾':'RCPT','🪙':'¢','💰':'$$','💸':'$','🤑':'$','🏆':'WIN','🏅':'MDL','⭐':'★','🌟':'★','🔊':'VOL','🔇':'OFF','⏸':'II','⏸️':'II','⏱':'TIME','📅':'CAL','🗓️':'CAL','🛠':'UPG','❓':'?','⚙':'SET','♾':'∞','♾️':'∞','📜':'TAPE','✅':'✓','❌':'✗','✔':'✓','👔':'MGR','🚚':'TRK','🔧':'FIX','📣':'PA','📢':'PA','👀':'LOOK','☕':'CUP','📱':'PHN','🎉':'YAY','💦':'WET','🛍':'BAG','🛍️':'BAG','🗃':'DRW','🗃️':'DRW','⚡':'PWR','🦃':'TKY','✂️':'CUT','🪪':'ID','🚫':'NO','↩️':'RTN','🧹':'MOP','🧸':'TOY','📞':'CALL','⚠️':'!','⌨️':'KEY','📟':'PGR','🖨️':'PRT','📌':'PIN','🧘':'ZEN','📛':'TAG','📻':'RAD','📋':'LIST','🎯':'GOAL','🌦️':'WX','🎓':'GRAD','📝':'NOTE','☔':'RAIN','🔢':'123','🏷️':'TAG','💬':'SAY','🚨':'!!','👍':'OK','👌':'OK','🔑':'KEY','📊':'STAT','🔔':'BELL','🔓':'OPEN','🔒':'LOCK','💛':'♥','🟤':'●','🟫':'■','🎩':'HAT','✍️':'PEN','🧢':'CAP','🫙':'JAR'};
+ const FACE={'🙂':['','smile'],'😤':['','mad'],'😳':['','wow'],'🤗':['','smile'],'😰':['','sad'],'😎':['','cool'],'😇':['','smile'],'🙄':['','flat'],'😏':['','smirk'],'🤨':['','flat'],'🤦':['','sad'],'🙎':['','sad'],'😵‍💫':['','wow'],'🤔':['','flat'],'😊':['','smile'],'😄':['','grin'],'😉':['','smirk'],'😬':['','grit'],'😩':['','sad'],'😭':['','sad'],'😟':['','sad'],'🥳':['','grin'],
+  '👵':['GMA','smile',1],'👴':['GPA','smile',1],'🧓':['SR','smile',1],'🧒':['KID','grin'],'👦':['BOY','grin'],'🧑':['','flat'],'👩':['','smile'],'👨':['','flat'],'🙋':['HI','grin'],'🧔':['','flat'],'🧔‍♂️':['','flat'],'👩‍🦰':['','smile'],'🧑‍🦱':['','smile'],'👱':['','smile'],'👨‍🦳':['','flat',1],'🧑‍🎄':['ELF','grin'],'🧑‍💻':['DEV','flat'],'👷':['WRK','flat'],'👷‍♀️':['WRK','smile'],'🧑‍🎤':['ROCK','grin'],'👩‍⚕️':['RN','smile'],'🧑‍⚕️':['DR','flat'],'🧑‍🎓':['GRAD','grin'],'🎅':['SANTA','grin',1],'🧙':['WIZ','smirk',1],'🕵️':['SPY','smirk'],'🕵️‍♀️':['SPY','smirk'],'🙍‍♂️':['','sad'],'🧑‍💼':['MGR','smile'],'👩‍👧‍👦':['MOM+','smile'],'👨‍👧':['DAD+','smile'],'👩‍👦':['MOM+','smile'],'🐶':['DOG','grin'],'🐱':['CAT','smile'],'👑':['VIP','smirk'],'😎':['','cool']};
+ const RX=/(?:\p{RI}\p{RI}|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?(?:\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?)*)/gu;
+ const cache={};let cv,cx,mode=localStorage.getItem('bdIcons')||'auto';
+ const q=new URLSearchParams(location.search).get('icons');if(q)mode=q;
+ function colored(s){if(!cv){cv=document.createElement('canvas');cv.width=cv.height=40;cx=cv.getContext('2d',{willReadFrequently:true})}
+  cx.clearRect(0,0,40,40);cx.font='28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';cx.textBaseline='top';cx.fillStyle='#000';cx.fillText(s,2,4);
+  const d=cx.getImageData(0,0,40,40).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>40&&(Math.abs(d[i]-d[i+1])>30||Math.abs(d[i+1]-d[i+2])>30||Math.abs(d[i]-d[i+2])>30))n++;
+  return {n,w:cx.measureText(s).width}}
+ function supported(s){if(s in cache)return cache[s];let ok=true;
+  try{if(/\p{Emoji_Presentation}|\uFE0F|\p{RI}/u.test(s)){const r=colored(s);ok=r.n>8||!isTofu(s);
+    if(ok&&/\u200D|\p{RI}/u.test(s)){const one=colored('😀').w||28;ok=r.w<one*1.35}}}catch(e){ok=true}
+  return cache[s]=ok}
+ const hue=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h%360};
+ const MOUTH={smile:'M13 23q5 5 10 0',grin:'M12 22q6 7 12 0z',sad:'M13 26q5-5 10 0',flat:'M13 24h10',mad:'M13 26q5-4 10 0',wow:'',smirk:'M13 24q6 2 10-3',grit:'M12 22h12v4h-12z',cool:'M13 23q5 4 10 0'};
+ function faceSVG(s,f){const h=hue(s),skin=['#f5cba7','#e0ac69','#c68642','#8d5524','#ffdbac'][h%5],hair=f[2]?'#ddd':['#2b1a0e','#6b3e1f','#c9a227','#a33','#111'][(h>>3)%5],m=f[1];
+  const mouth=m==='wow'?'<ellipse cx="18" cy="24" rx="2.6" ry="3.2" fill="#422"/>':`<path d="${MOUTH[m]||MOUTH.flat}" stroke="#422" stroke-width="2" fill="${m==='grin'||m==='grit'?'#fff':'none'}" stroke-linecap="round"/>`;
+  const eyes=m==='cool'?'<rect x="9" y="12" width="18" height="5" rx="2" fill="#111"/>':m==='mad'?'<path d="M10 12l5 2M26 12l-5 2" stroke="#111" stroke-width="2"/><circle cx="13" cy="16" r="1.8" fill="#111"/><circle cx="23" cy="16" r="1.8" fill="#111"/>':'<circle cx="13" cy="15" r="2" fill="#111"/><circle cx="23" cy="15" r="2" fill="#111"/>';
+  return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="19" r="15" fill="${skin}" stroke="#0006"/><path d="M4 16q2-13 14-13t14 13q-6-7-14-7t-14 7z" fill="${hair}"/>${eyes}${mouth}</svg>${f[0]?`<b>${f[0]}</b>`:''}`}
+ function make(s){const sp=document.createElement('span');sp.dataset.e=s;sp.setAttribute('role','img');sp.title='';
+  if(FACE[s]){sp.className='ef';sp.innerHTML=faceSVG(s,FACE[s]);return sp}
+  const lb=LBL[s]||LBL[s.replace(/\uFE0F/g,'')]||LBL[s+'\uFE0F']||'•';sp.className='ei';sp.style.setProperty('--h',hue(s));sp.innerHTML=`<b${lb.length>3?' class="l4"':''}>${lb}</b>`;return sp}
+ const EP=/\p{Emoji_Presentation}|\uFE0F|\p{RI}/u;
+ let TOFU=null;function isTofu(s){if(!TOFU)TOFU=new Set(['\u{10FFFD}','\u{E0FFF}','\u{FFFFF}'].map(sig));return TOFU.has(sig(s))}function sig(s){cx.clearRect(0,0,40,40);cx.font='28px sans-serif';cx.textBaseline='top';cx.fillStyle='#000';cx.fillText(s,2,4);const d=cx.getImageData(0,0,40,40).data;let h=0;for(let i=3;i<d.length;i+=4)h=(h*31+(d[i]>>4))>>>0;return h}
+ function tofu(s){if(s in cache)return !cache[s];try{colored('x');return !(cache[s]=!isTofu(s))}catch(e){return false}}
+ function want(s){if(!EP.test(s))return mode!=='emoji'&&tofu(s);return mode==='simple'||(mode==='auto'&&!supported(s))}
+ function fixText(t){const v=t.nodeValue;if(!v||!RX.test(v))return;RX.lastIndex=0;let m,last=0,frag=null;
+  while((m=RX.exec(v))){if(!want(m[0]))continue;frag=frag||document.createDocumentFragment();frag.appendChild(document.createTextNode(v.slice(last,m.index)));frag.appendChild(make(m[0]));last=m.index+m[0].length}
+  RX.lastIndex=0;if(!frag)return;frag.appendChild(document.createTextNode(v.slice(last)));t.parentNode.replaceChild(frag,t)}
+ function walk(root){if(mode==='emoji')return;if(root.nodeType===3){if(root.parentNode&&!root.parentNode.closest('.ei,.ef,script,style,title,textarea'))fixText(root);return}
+  if(root.nodeType!==1||root.closest('.ei,.ef,script,style'))return;
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];while(tw.nextNode())list.push(tw.currentNode);
+  list.forEach(t=>{if(!t.parentNode.closest('.ei,.ef,script,style'))fixText(t)})}
+ const css=document.createElement('style');css.textContent=`.ei{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;border-radius:.28em;background:hsl(var(--h),55%,42%);color:#fff;vertical-align:-.2em;box-shadow:inset 0 -.08em 0 rgba(0,0,0,.35);line-height:1;overflow:hidden;font-style:normal}
+.ei b{font:800 .42em/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em}.ei b.l4{font-size:.32em}
+.ef{display:inline-flex;flex-direction:column;align-items:center;width:1.2em;height:1.2em;vertical-align:-.2em;position:relative}.ef svg{width:1.2em;height:1.2em}
+.ef b{position:absolute;bottom:-.12em;left:50%;transform:translateX(-50%);font:800 .2em/1.1 Arial,sans-serif;background:#111;color:#fff;border-radius:.4em;padding:0 .3em;white-space:nowrap}`;
+ document.head.appendChild(css);
+ function setMode(m){mode=m;localStorage.setItem('bdIcons',m);document.querySelectorAll('.ei,.ef').forEach(s=>s.replaceWith(document.createTextNode(s.dataset.e)));document.body.normalize();walk(document.body)}
+ walk(document.body);
+ new MutationObserver(ms=>{if(mode==='emoji')return;for(const m of ms){if(m.type==='characterData')walk(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ window.DGIconsWalk=walk;window.DGIcons={get mode(){return mode},setMode,supported,fallbackCount:()=>document.querySelectorAll('.ei,.ef').length};
+})();
+
+</script>
+<script>
+/* ===== STORE DATA MODEL (cashier sim) — plain ES5, no DOM. Works in browser (window.StoreModel) and node (module.exports). =====
+   Every default below is ADJUSTABLE. Tags: [SOURCED] public planning docs / filings, [GUESS] sensible default to be corrected. */
+(function(root){
+'use strict';
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function pad(n,w){n=String(n);while(n.length<w)n='0'+n;return n}
+
+/* ---------- STORE_LAYOUT: adjustable default config. Drop the real store's details in here later. ---------- */
+var STORE_LAYOUT={
+  _note:'Default scaffold for a generic small-box dollar store. Units feet. Generic only: no real address/location data.',
+  building:{width:76,length:140,eave:14,src:'SOURCED: 76x140 prototype on several public site plans; 14 ft min eave'},
+  salesFloor:{width:74,depth:113,src:'SOURCED: ~74 x 112.83 ft sales area on a public prototype plan'},
+  backStrip:{depth:27,src:'DERIVED: 140-113',rooms:[
+    {id:'stockroom',name:'Stockroom / receiving',x:0,w:44,src:'SOURCED area ~1,177-1,359 sf; position GUESS'},
+    {id:'restrooms',name:'Restrooms + hall',x:44,w:8,src:'SOURCED ~205 sf total; position GUESS'},
+    {id:'office',name:'Office + break room',x:52,w:8,src:'SOURCED ~205 sf total; position GUESS'},
+    {id:'misc',name:'Mech / janitor',x:60,w:16,src:'SOURCED ~540 sf misc; use GUESS'}]},
+  receivingDoor:{wall:'back',x:6,src:'GUESS (store-specific)'},
+  entrance:{corner:'front-right',vestibule:true,src:'vestibule SOURCED; corner GUESS'},
+  checkout:{shape:'U',registers:2,x:52,y:4,w:18,d:14,impulse:['candy','gum','drinks'],src:'GUESS'},
+  format:'traditionalPlus', /* key into FORMATS; drives cooler door count */
+  coolers:{wall:'left',doors:null,doorWidthIn:28,shelvesPerDoor:5,src:'doors from FORMATS (SOURCED); 26-30in door width vendor SOURCED; wall GUESS'},
+  gondola:{sectionWidthIn:48,sectionWidth:4,aisleHeightIn:72,wallHeightIn:84,baseIn:8,depthIn:[16,22],shelves:5,
+    src:'48in sections, 72/84in uprights, 8in base: vendor catalog SOURCED (chain use unverified); ~5 shelves ANECDOTAL'},
+  /* top to bottom. Label = section letter + shelf number, e.g. B5 (ANECDOTAL). Numbering top=5 is a GUESS (direction unknown). */
+  shelfLevels:[
+    {lvl:'SKY',kind:'sky',note:'sky shelf: partial-case leftovers only, no full cases, no heavy items (ANECDOTAL)'},
+    {lvl:'5',kind:'face',note:'top: light items'},{lvl:'4',kind:'face'},{lvl:'3',kind:'face',note:'eye level: best sellers'},
+    {lvl:'2',kind:'face'},{lvl:'1',kind:'face',note:'base deck: bulk/heavy'}],
+  /* aisles run front-to-back. sections per side = floor of usable aisle length / section width */
+  aisleLength:64, aisleStartY:26,
+  aisles:[ /* 10 aisles [GUESS 8-12]. Categories match the game's catalog */
+    {id:'A01',cats:['drink']},{id:'A02',cats:['snack']},{id:'A03',cats:['food']},{id:'A04',cats:['food','produce']},
+    {id:'A05',cats:['house']},{id:'A06',cats:['house','auto','tech']},{id:'A07',cats:['health','beauty']},
+    {id:'A08',cats:['pet','apparel']},{id:'A09',cats:['toys','party','school']},{id:'A10',cats:['season']}],
+  coolerCats:['dairy','frozen'],
+  registerCats:['age'] /* behind-counter / locked */
+};
+
+/* ---------- RULES (all configurable) ---------- */
+var FORMATS={ /* selling sf + cooler doors */
+  small:{sf:5800,doors:16,src:'<6,000 sf SOURCED; doors GUESS'},
+  traditional:{sf:7300,doors:22,src:'SOURCED (earnings call via trade press)'},
+  traditionalPlus:{sf:7300,doors:36,src:'SOURCED'},
+  dgPlus:{sf:9000,doors:34,src:'SOURCED'},
+  base8500:{sf:8500,doors:36,src:'sf SOURCED; doors GUESS'},
+  large:{sf:9500,doors:50,src:'SOURCED (~50)'}};
+var RECEIVING_FLOW=[ /* SOURCED/ANECDOTAL steps; order partly GUESS */
+  {n:1,step:'Truck arrives (dry weekly; fresh 1-2x/week)'},{n:2,step:'Unload rolltainers/u-boats/totes at receiving door'},
+  {n:3,step:'Count and check against manifest; log RT count on whiteboard'},{n:4,step:'Stage by department (never in exit routes)'},
+  {n:5,step:'Work totes up front (cashiers)'},{n:6,step:'Throw freight by aisle: face, rotate, partials to sky shelf, full cases to backroom O/S'},
+  {n:7,step:'Work O/S and sky shelves before next truck'},{n:8,step:'Scan O/S and out-of-stocks'},{n:9,step:'Bale cardboard, return empty RTs (repair tag if broken)'}];
+var SAFETY={exitRouteMinIn:28,sprinklerClearanceIn:18,panelClearIn:[30,36],noRtInEgress:true,stableStacks:true,
+  src:'OSHA 29 CFR 1910.36/.176/.303/.159 + DOL dollar-store enforcement releases: SOURCED (regulation text not re-verified)'};
+var RULES={
+  truckDays:[2],            /* dry truck weekday (0=Sun). weekly ANECDOTAL; day GUESS */
+  freshTruckDays:[2,5],     /* fresh/frozen separate truck, e.g. Tue/Fri ANECDOTAL */
+  freshCats:['dairy','frozen','produce'],
+  toteCats:['health','beauty','tech','age'], /* small items arrive in totes ANECDOTAL; mapping GUESS */
+  toteCapacity:30,          /* GUESS */
+  backroomRtLanes:20,       /* ~20 RTs (2 wide x 10 deep) ANECDOTAL */
+  workRates:{rtMinOffRegister:60,rtMinOnRegister:120,toteMin:10,toteMinOnRegister:15}, /* ANECDOTAL */
+  priceChangesPerDay:2,     /* GUESS */
+  safetyEvents:true,
+  orderLeadDays:2,          /* GUESS: order cutoff before truck */
+  rolltainerCapacity:60,    /* units per RT in sim. GUESS (truck 400-600 pieces ANECDOTAL) */
+  minDaysCover:3,maxDaysCover:10, /* min/max auto-order targets in days of sales. GUESS */
+  markdownDaysBeforeExpiry:2, markdownPct:50, /* GUESS */
+  rotation:'FEFO',          /* first-expired-first-out for dated goods, FIFO otherwise */
+  frontFacing:true
+};
+/* category defaults: shelf life (days, null = non-perishable), case pack, vendor, tax class. GUESS unless noted. */
+var CAT_DEFAULTS={
+  food:{life:365,cs:12,vendor:'DC-Grocery',tax:'food-exempt'},produce:{life:6,cs:20,vendor:'Produce-DSD',tax:'food-exempt'},
+  dairy:{life:12,cs:6,vendor:'Dairy-DSD',tax:'food-exempt'},frozen:{life:180,cs:8,vendor:'DC-Frozen',tax:'food-exempt'},
+  drink:{life:270,cs:12,vendor:'Beverage-DSD',tax:'taxable'},snack:{life:120,cs:24,vendor:'Snack-DSD',tax:'taxable'},
+  house:{life:null,cs:6,vendor:'DC-HBC',tax:'taxable'},health:{life:730,cs:6,vendor:'DC-HBC',tax:'taxable'},
+  beauty:{life:null,cs:6,vendor:'DC-HBC',tax:'taxable'},toys:{life:null,cs:6,vendor:'DC-GM',tax:'taxable'},
+  party:{life:null,cs:12,vendor:'DC-GM',tax:'taxable'},pet:{life:540,cs:4,vendor:'DC-Grocery',tax:'taxable'},
+  auto:{life:null,cs:6,vendor:'DC-GM',tax:'taxable'},tech:{life:null,cs:4,vendor:'DC-GM',tax:'taxable'},
+  apparel:{life:null,cs:6,vendor:'DC-GM',tax:'clothing-exempt'},school:{life:null,cs:12,vendor:'DC-GM',tax:'taxable'},
+  age:{life:null,cs:10,vendor:'DC-Restricted',tax:'taxable'},season:{life:null,cs:12,vendor:'DC-Seasonal',tax:'taxable'}
+};
+var HEAVY=/water|dog food|litter|detergent|bleach|motor oil/i;
+var DAIRY=/milk|egg|cheese|hot dog|butter/i, FROZEN=/frozen|ice cream|waffle|pizza/i;
+
+/* ---------- build SKUs + locations ---------- */
+function buildSkus(catalog){var out={};
+  for(var i=0;i<catalog.length;i++){var c=catalog[i];var cat=c.cat;
+    if(cat==='food'&&FROZEN.test(c.name))cat='frozen';else if(cat==='food'&&DAIRY.test(c.name))cat='dairy';
+    var d=CAT_DEFAULTS[cat]||CAT_DEFAULTS.house;
+    out[c.id]={id:c.id,name:c.name,category:cat,gameCat:c.cat,price:c.price,
+      taxClass:c.tax?'taxable':(d.tax==='taxable'?'food-exempt':d.tax),ebt:!!c.ebt,
+      barcode:c.bc||null,plu:c.plu||null,unitPack:1,casePack:d.cs,vendor:d.vendor,
+      shelfLifeDays:d.life,dated:d.life!==null,ageRestricted:c.age||0,seasonal:c.hol||null,heavy:HEAVY.test(c.name),
+      minQty:0,maxQty:0,src:'GUESS: pack/vendor/shelf-life by category'}}
+  return out}
+
+function buildLocations(layout,skus){var locs={},assign={};var L=layout,i,j,k;
+  var nSec=Math.max(1,Math.floor(L.aisleLength*12/L.gondola.sectionWidthIn));var doors=L.coolers.doors||(FORMATS[L.format]||FORMATS.traditionalPlus).doors;
+  var byCat={};for(var id in skus){var c=skus[id].category;(byCat[c]=byCat[c]||[]).push(+id)}
+  function add(loc){locs[loc.id]=loc;return loc}
+  /* aisles: list face positions in order, then deal SKUs of the aisle's categories round-robin */
+  for(i=0;i<L.aisles.length;i++){var a=L.aisles[i];var pos=[];
+    for(var s=0;s<2;s++)for(j=0;j<nSec;j++)for(k=0;k<L.shelfLevels.length;k++){var lv=L.shelfLevels[k];
+      var lid=a.id+'-'+(s?'R':'L')+pad(j+1,2)+'-'+lv.lvl;var letter=String.fromCharCode(65+j);
+      var loc=add({id:lid,zone:'sales',aisle:a.id,side:s?'R':'L',section:j+1,level:lv.lvl,kind:lv.kind,label:letter+(lv.kind==='sky'?'-SKY':lv.lvl),sku:null,facings:0,depth:0,capacity:0});
+      if(lv.kind==='face')pos.push(loc)}
+    var list=[];for(j=0;j<a.cats.length;j++)list=list.concat(byCat[a.cats[j]]||[]);
+    placeSkus(list,pos,locs,assign)}
+  /* cooler doors */
+  var cpos=[];for(i=0;i<doors;i++)for(k=L.coolers.shelvesPerDoor;k>=1;k--)cpos.push(add({id:'CL-D'+pad(i+1,2)+'-'+k,zone:'cooler',aisle:'CL',side:'W',section:i+1,level:String(k),label:'D'+(i+1)+'-'+k,kind:'face',sku:null,facings:0,depth:0,capacity:0}));
+  var cl=[];for(j=0;j<L.coolerCats.length;j++)cl=cl.concat(byCat[L.coolerCats[j]]||[]);placeSkus(cl,cpos,locs,assign);
+  /* register / behind-counter */
+  var rpos=[];for(i=0;i<8;i++)rpos.push(add({id:'REG-BK-'+pad(i+1,2),zone:'register',aisle:'REG',side:'B',section:i+1,level:'1',label:'REG'+(i+1),kind:'face',sku:null,facings:0,depth:0,capacity:0}));
+  var rl=[];for(j=0;j<L.registerCats.length;j++)rl=rl.concat(byCat[L.registerCats[j]]||[]);placeSkus(rl,rpos,locs,assign);
+  /* anything unplaced -> first empty face anywhere */
+  for(var sid in skus)if(!assign[sid]){for(var lid2 in locs){var l2=locs[lid2];if(l2.kind==='face'&&!l2.sku){setPos(l2,+sid,skus[sid]);assign[sid]=[lid2];break}}}
+  add({id:'STOCKROOM',zone:'back',kind:'stockroom',label:'Backroom O/S racks (full cases)',capacity:1e9});
+  add({id:'DAMAGES',zone:'back',kind:'shrink',capacity:1e9});
+  return {locs:locs,assign:assign}}
+function setPos(loc,skuId,sku){loc.sku=skuId;loc.facings=sku&&sku.casePack>=12?3:2;loc.depth=sku&&/house|pet/.test(sku.category)?4:6;loc.capacity=loc.facings*loc.depth;
+  if(loc.label&&loc.label.indexOf('F')<0)loc.tag=loc.label+' F'+loc.facings}
+function placeSkus(list,pos,locs,assign){if(!list.length)return;var per=Math.max(1,Math.floor(pos.length/list.length));
+  per=Math.min(per,2); /* each SKU gets up to 2 face positions; rest stay empty (other merch) */
+  var p=0;for(var i=0;i<list.length&&p<pos.length;i++){var ids=[];for(var n=0;n<per&&p<pos.length;n++,p++){pos[p].sku=list[i];ids.push(pos[p].id)}assign[list[i]]=ids}
+  /* top-stock: each sku gets the TOP level over its first face position */
+  for(var sid in assign){var first=locs[assign[sid][0]];if(!first||first.zone!=='sales')continue;
+    var tid=first.id.replace(/-[A-Z0-9]+$/,'-SKY');if(locs[tid]){locs[tid].shared=true;locs[tid].capacity=40;assign[sid].top=tid}}}
+
+/* ---------- Store ---------- */
+function Store(){this.state=null;this.skus=null;this.locs=null;this.layout=null}
+Store.prototype.init=function(catalog,opts){opts=opts||{};this.layout=opts.layout||STORE_LAYOUT;this.rules=opts.rules||RULES;
+  this.skus=buildSkus(catalog);var b=buildLocations(this.layout,this.skus);this.locs=b.locs;this.assign=b.assign;
+  for(var id in this.locs){var l=this.locs[id];if(l.sku!=null&&l.kind==='face')setPos(l,l.sku,this.skus[l.sku]);
+}
+  this.state={v:1,day:opts.day||1,lots:{},seq:1,orders:[],trucks:[],rolltainers:[],log:[],
+    ledger:{opening:0,received:0,sold:0,shrink:0,returned:0},priceLog:[],markdowns:{},hazards:[],cardboard:0};
+  for(var s in this.skus){var k=this.skus[s];var d=this.dailyRate(+s);k.minQty=Math.ceil(d*this.rules.minDaysCover)+2;k.maxQty=Math.max(k.minQty+k.casePack,Math.ceil(d*this.rules.maxDaysCover)+k.casePack)}
+  /* opening stock: fill shelves, half the top, one case in stockroom */
+  for(s in this.skus){var sk=this.skus[s],ids=this.assign[s]||[];var q=0;
+    for(var i=0;i<ids.length;i++)q+=this.locs[ids[i]].capacity;if(ids.top)q+=this.skyRoom(+s,ids.top)>0?Math.floor((sk.casePack-1)/2):0;q+=sk.casePack;
+    this._addLot('STOCKROOM',+s,q,this._exp(sk,opts.day||1));this.state.ledger.opening+=q}
+  this.putAway();this.state.log=[];return this};
+Store.prototype.dailyRate=function(skuId){var p=this.skus[skuId].price;var r=p<150?4:p<400?2.5:1.2;if(this.skus[skuId].seasonal)r=1;if(this.skus[skuId].ageRestricted)r=1;return r};
+Store.prototype._exp=function(sku,day,jitter){if(!sku.dated)return null;return day+Math.max(1,sku.shelfLifeDays-(jitter||0))};
+Store.prototype._addLot=function(loc,sku,qty,exp,recv){if(qty<=0)return;var L=this.state.lots[loc]||(this.state.lots[loc]=[]);
+  for(var i=0;i<L.length;i++)if(L[i].sku===sku&&L[i].exp===exp){L[i].qty+=qty;return}
+  L.push({lot:this.state.seq++,sku:sku,qty:qty,exp:exp,recv:recv==null?this.state.day:recv})};
+Store.prototype._sortLots=function(L){L.sort(function(a,b){var ea=a.exp==null?1e9:a.exp,eb=b.exp==null?1e9:b.exp;return ea-eb||a.recv-b.recv||a.lot-b.lot})};
+/* take qty of sku from location, oldest/earliest-expiring first. returns array of taken lots */
+Store.prototype._take=function(loc,sku,qty){var L=this.state.lots[loc]||[];this._sortLots(L);var got=[];
+  for(var i=0;i<L.length&&qty>0;i++){if(L[i].sku!==sku||L[i].qty<=0)continue;var t=Math.min(qty,L[i].qty);L[i].qty-=t;qty-=t;got.push({sku:sku,qty:t,exp:L[i].exp,recv:L[i].recv})}
+  this.state.lots[loc]=L.filter(function(x){return x.qty>0});return got};
+/* sky shelf is shared by the SKUs of a section (cap ~40 units GUESS); each SKU may hold < 1 case there; heavy never */
+Store.prototype.skyRoom=function(sku,loc){var k=this.skus[sku];if(k.heavy)return 0;return Math.max(0,Math.min(k.casePack-1-this.qtyAt(loc,sku),this.locs[loc].capacity-this.qtyAt(loc)))};
+Store.prototype.qtyAt=function(loc,sku){var L=this.state.lots[loc]||[],n=0;for(var i=0;i<L.length;i++)if(sku==null||L[i].sku===sku)n+=L[i].qty;return n};
+Store.prototype.onHand=function(sku){var o={shelf:0,top:0,stockroom:0,rolltainer:0,total:0};var ids=this.assign[sku]||[];
+  for(var i=0;i<ids.length;i++)o.shelf+=this.qtyAt(ids[i],sku);if(ids.top)o.top=this.qtyAt(ids.top,sku);
+  o.stockroom=this.qtyAt('STOCKROOM',sku);for(var r=0;r<this.state.rolltainers.length;r++)o.rolltainer+=this.qtyAt(this.state.rolltainers[r].id,sku);
+  o.total=o.shelf+o.top+o.stockroom+o.rolltainer;return o};
+Store.prototype.totalUnits=function(){var n=0;for(var l in this.state.lots)if(l!=='DAMAGES')n+=this.qtyAt(l);return n};
+Store.prototype.price=function(sku){var k=this.skus[sku];var md=this.state.markdowns[sku];return md?Math.round(k.price*(100-md.pct)/100):k.price};
+
+/* SELL: customer takes from face positions (FEFO). Returns {sold, short}. Never goes negative. */
+Store.prototype.sell=function(sku,qty,opts){qty=qty||1;opts=opts||{};if(!this.skus[sku])return{sold:0,short:qty,err:'unknown sku'};
+  var ids=this.assign[sku]||[],sold=0;var pool=ids.slice();if(opts.allowBack){if(ids.top)pool.push(ids.top);pool.push('STOCKROOM')}
+  for(var i=0;i<pool.length&&sold<qty;i++){var g=this._take(pool[i],sku,qty-sold);for(var j=0;j<g.length;j++)sold+=g[j].qty}
+  this.state.ledger.sold+=sold;if(sold)this._log('sell',sku,sold);return{sold:sold,short:qty-sold}};
+Store.prototype.returnItem=function(sku,qty,resellable){qty=qty||1;this.state.ledger.returned+=qty;
+  if(resellable)this._addLot('STOCKROOM',sku,qty,this._exp(this.skus[sku],this.state.day,5));else{this._addLot('DAMAGES',sku,qty,null);this.state.ledger.shrink+=qty}
+  this._log('return',sku,qty)};
+/* front-facing / fill: pull from TOP then STOCKROOM to fill face positions (rotate older stock forward) */
+Store.prototype.fillShelf=function(sku){var ids=this.assign[sku]||[],moved=0;
+  for(var i=0;i<ids.length;i++){var loc=this.locs[ids[i]];var need=loc.capacity-this.qtyAt(loc.id,sku);
+    var src=[];if(ids.top)src.push(ids.top);src.push('STOCKROOM');
+    for(var s=0;s<src.length&&need>0;s++){var g=this._take(src[s],sku,need);for(var j=0;j<g.length;j++){this._addLot(loc.id,sku,g[j].qty,g[j].exp,g[j].recv);need-=g[j].qty;moved+=g[j].qty}}}
+  return moved};
+/* ROTATE: FEFO sort every location; pull expired to DAMAGES (shrink); markdown items near expiry; front-face shelves */
+Store.prototype.rotate=function(){var day=this.state.day,R=this.rules,exp=0,md=0;
+  for(var l in this.state.lots){if(l==='DAMAGES')continue;var L=this.state.lots[l];this._sortLots(L);
+    for(var i=0;i<L.length;i++){var x=L[i];if(x.exp!=null&&x.exp<=day){this._addLot('DAMAGES',x.sku,x.qty,x.exp);this.state.ledger.shrink+=x.qty;exp+=x.qty;this._log('expired',x.sku,x.qty);x.qty=0}
+      else if(x.exp!=null&&x.exp-day<=R.markdownDaysBeforeExpiry&&!this.state.markdowns[x.sku]){this.state.markdowns[x.sku]={pct:R.markdownPct,until:x.exp};md++}}
+    this.state.lots[l]=L.filter(function(z){return z.qty>0})}
+  for(var s in this.state.markdowns)if(this.state.markdowns[s].until<=day)delete this.state.markdowns[s];
+  var filled=0;if(R.frontFacing)for(s in this.skus)filled+=this.fillShelf(+s);
+  return{expired:exp,markdowns:md,faced:filled}};
+Store.prototype.shrink=function(sku,qty,reason,from){from=from||null;var ids=from?[from]:(this.assign[sku]||[]).concat(this.assign[sku]&&this.assign[sku].top?[this.assign[sku].top]:[],['STOCKROOM']);var done=0;
+  for(var i=0;i<ids.length&&done<qty;i++){var g=this._take(ids[i],sku,qty-done);for(var j=0;j<g.length;j++){done+=g[j].qty;this._addLot('DAMAGES',sku,g[j].qty,g[j].exp)}}
+  this.state.ledger.shrink+=done;this._log('shrink:'+(reason||'damage'),sku,done);return done};
+Store.prototype.priceChange=function(sku,newPrice,reason){var k=this.skus[sku];this.state.priceLog.push({day:this.state.day,sku:sku,from:k.price,to:newPrice,reason:reason||'',tagUpdated:false});k.price=newPrice};
+Store.prototype.pendingTags=function(){return this.state.priceLog.filter(function(p){return !p.tagUpdated})};
+Store.prototype.pendingTagFor=function(sku){var p=this.pendingTags().filter(function(x){return x.sku===sku});return p.length?p[p.length-1]:null};
+Store.prototype.hangTags=function(n){var p=this.pendingTags();n=n==null?p.length:n;for(var i=0;i<n&&i<p.length;i++){p[i].tagUpdated=true;p[i].hungDay=this.state.day}return Math.min(n,p.length)};
+/* SAFETY hazards (optional gameplay). types: rt-egress, stack-high (18in sprinkler), unstable, panel-blocked, exit-blocked */
+var HAZARD_TEXT={'stack-high':'Boxes on a sky shelf within 18 in of the sprinkler heads','unstable':'Unstable stack of cases on backroom racks',
+  'panel-blocked':'Cases in front of the electrical panel (keep 30 x 36 in clear)','exit-blocked':'U-boat in the backroom exit route (keep 28 in clear)'};
+Store.prototype.addHazard=function(type,text){var h={id:'HZ'+pad(this.state.seq++,4),type:type,text:text||HAZARD_TEXT[type],day:this.state.day};this.state.hazards.push(h);return h};
+Store.prototype.randomHazard=function(rng){rng=rng||Math.random;var t=Object.keys(HAZARD_TEXT);return this.addHazard(t[Math.floor(rng()*t.length)])};
+Store.prototype.fixHazard=function(id){var self=this,h=null;this.state.hazards=this.state.hazards.filter(function(x){if(x.id===id||id==null){h=x;
+    if(x.type==='rt-egress')self.state.rolltainers.forEach(function(r){if(x.text.indexOf(r.id)>=0)r.lane='LANE-OVERFLOW-POD'});return false}return true});return h};
+Store.prototype.markdown=function(sku,pct,days){this.state.markdowns[sku]={pct:pct,until:this.state.day+(days||7)}};
+
+/* ORDERS: min/max auto-order rounded up to case packs, delivered on next truck day after lead time */
+Store.prototype.nextTruckDay=function(fromDay,fresh){var R=this.rules,days=fresh?R.freshTruckDays:R.truckDays;for(var d=fromDay+(fresh?1:R.orderLeadDays);d<fromDay+30;d++){if(days.indexOf(this.weekday(d))>=0)return d}return fromDay+7};
+/* calendar sync: weekdayOffset makes store day N land on the game's real weekday */
+Store.prototype.weekday=function(d){return (((d+(this.rules.weekdayOffset||0))%7)+7)%7};
+Store.prototype.syncDay=function(day){var n=0;while(this.state.day<day&&n<60){this.endOfDay();n++}if(this.state.day>day)this.state.day=day;return n};
+Store.prototype.isFresh=function(sku){return this.rules.freshCats.indexOf(this.skus[sku].category)>=0};
+Store.prototype.nextTruckArrival=function(){for(var d=this.state.day+1;d<this.state.day+30;d++)if(this.rules.truckDays.indexOf(this.weekday(d))>=0)return d;return this.state.day+7};
+Store.prototype.pendingFor=function(sku){var n=0;for(var i=0;i<this.state.orders.length;i++){var o=this.state.orders[i];if(o.status==='open')for(var j=0;j<o.lines.length;j++)if(o.lines[j].sku===sku)n+=o.lines[j].qty}return n};
+Store.prototype.autoOrder=function(){var lines=[];
+  for(var s in this.skus){var k=this.skus[s];var have=this.onHand(+s).total+this.pendingFor(+s);
+    if(have<k.minQty){var q=k.maxQty-have;q=Math.ceil(q/k.casePack)*k.casePack;lines.push({sku:+s,qty:q,cases:q/k.casePack})}}
+  if(!lines.length)return null;var self=this,made=[];
+  [false,true].forEach(function(fr){var ls=lines.filter(function(l){return self.isFresh(l.sku)===fr});if(!ls.length)return;
+    var o={id:'PO'+pad(self.state.seq++,5),truck:fr?'fresh':'dry',day:self.state.day,due:self.nextTruckDay(self.state.day,fr),status:'open',lines:ls};self.state.orders.push(o);made.push(o)});
+  this._log('order',null,lines.length);var r=made[0];r.all=made;r.lineCount=lines.length;return r};
+/* RECEIVE TRUCK: open orders due by today -> rolltainers grouped by aisle/zone, capped by capacity */
+Store.prototype.receiveTruck=function(manifest){var day=this.state.day,lines=[],self=this;
+  if(manifest)lines=manifest;else for(var i=0;i<this.state.orders.length;i++){var o=this.state.orders[i];if(o.status==='open'&&o.due<=day){lines=lines.concat(o.lines);o.status='received';o.recvDay=day}}
+  if(!lines.length)return null;var groups={};
+  lines.forEach(function(ln){var ids=self.assign[ln.sku]||[];var z=ids.length?self.locs[ids[0]].aisle:'MISC';(groups[z]=groups[z]||[]).push(ln)});
+  var made=[],units=0,cap=this.rules.rolltainerCapacity;
+  Object.keys(groups).sort().forEach(function(z){var cur=null;groups[z].forEach(function(ln){var left=ln.qty;
+    var tote=self.rules.toteCats.indexOf(self.skus[ln.sku].category)>=0,c2=tote?self.rules.toteCapacity:cap;
+    while(left>0){if(!cur||cur.tote!==tote||self.qtyAt(cur.id)>=c2){var staged=self.state.rolltainers.filter(function(r){return !r.tote}).length;
+        cur={id:(tote?'TT':'RT')+pad(self.state.seq++,4),tote:tote,aisle:z,day:day,status:'staged',lane:tote?'FRONT':(staged<self.rules.backroomRtLanes?'LANE'+(staged+1):'EXIT-ROUTE')};
+        self.state.rolltainers.push(cur);made.push(cur);if(cur.lane==='EXIT-ROUTE')self.addHazard('rt-egress','Rolltainer '+cur.id+' staged in exit route (backroom full)')}
+      var t=Math.min(left,c2-self.qtyAt(cur.id));self._addLot(cur.id,ln.sku,t,self._exp(self.skus[ln.sku],day,Math.floor(Math.random()*3)),day);left-=t;units+=t}})});
+  var rts=made.filter(function(r){return !r.tote}).length,totes=made.length-rts;
+  this.state.ledger.received+=units;this.state.trucks.push({day:day,units:units,rolltainers:rts,totes:totes});this._log('truck',null,units);
+  return{units:units,rtCount:rts,toteCount:totes,labor:this.laborEstimate(rts,totes),flow:RECEIVING_FLOW,rolltainers:made.map(function(r){return{id:r.id,tote:r.tote,lane:r.lane,aisle:r.aisle,units:self.qtyAt(r.id)}})}};
+/* labor minutes to work freight. ANECDOTAL rates */
+Store.prototype.laborEstimate=function(rts,totes){var w=this.rules.workRates;return{offRegisterMin:rts*w.rtMinOffRegister+totes*w.toteMin,onRegisterMin:rts*w.rtMinOnRegister+totes*w.toteMinOnRegister}};
+/* PUT AWAY: work each rolltainer: face shelf to capacity (new stock BEHIND old via FEFO sort), overflow to TOP, rest to STOCKROOM.
+   Also drains STOCKROOM to shelves. Empty rolltainers go back on the truck. */
+Store.prototype.putAway=function(){var self=this,toShelf=0,toTop=0,toBack=0;
+  var srcs=this.state.rolltainers.map(function(r){return r.id});srcs.push('STOCKROOM');
+  srcs.forEach(function(src){var L=(self.state.lots[src]||[]).slice();L.forEach(function(lot){var ids=self.assign[lot.sku]||[];var q=lot.qty;
+    for(var i=0;i<ids.length&&q>0;i++){var room=self.locs[ids[i]].capacity-self.qtyAt(ids[i],lot.sku);if(room>0){var g=self._take(src,lot.sku,Math.min(room,q));g.forEach(function(x){self._addLot(ids[i],x.sku,x.qty,x.exp,x.recv);q-=x.qty;toShelf+=x.qty})}}
+    /* leftover: full cases -> backroom O/S racks; only the partial-case remainder may go to the sky shelf */
+    var cs=self.skus[lot.sku].casePack,part=q%cs;
+    if(part>0&&src!=='STOCKROOM'&&ids.top){var room2=self.skyRoom(lot.sku,ids.top);if(room2>=part){var g2=self._take(src,lot.sku,part);g2.forEach(function(x){self._addLot(ids.top,x.sku,x.qty,x.exp,x.recv);q-=x.qty;toTop+=x.qty})}}
+    if(q>0&&src!=='STOCKROOM'){var g3=self._take(src,lot.sku,q);g3.forEach(function(x){self._addLot('STOCKROOM',x.sku,x.qty,x.exp,x.recv);toBack+=x.qty})}})});
+  var returned=0;this.state.rolltainers=this.state.rolltainers.filter(function(r){if(self.qtyAt(r.id)>0)return true;delete self.state.lots[r.id];returned++;return false});
+  this.state.cardboard+=returned;this.state.hazards=this.state.hazards.filter(function(h){return h.type!=='rt-egress'||self.state.rolltainers.some(function(r){return h.text.indexOf(r.id)>=0})});
+  return{toShelf:toShelf,toTop:toTop,toStockroom:toBack}};
+/* END OF DAY: advance day, rotate, auto-order, truck if due + overnight put-away */
+Store.prototype.endOfDay=function(rng){rng=rng||Math.random;this.state.day++;var r={day:this.state.day};
+  r.priceChanges=[];var ids=Object.keys(this.skus);for(var p=0;p<this.rules.priceChangesPerDay;p++){var s=+ids[Math.floor(rng()*ids.length)];var k=this.skus[s];if(k.plu)continue;
+    var np=Math.max(25,k.price+(rng()<.6?1:-1)*[25,50][Math.floor(rng()*2)]);this.priceChange(s,np,'cost change');r.priceChanges.push(s)}r.rotate=this.rotate();r.order=this.autoOrder();
+  r.truck=this.receiveTruck();if(r.truck)r.putAway=this.putAway();return r};
+Store.prototype._log=function(t,sku,q){this.state.log.push([this.state.day,t,sku,q]);if(this.state.log.length>400)this.state.log.splice(0,100)};
+/* AUDIT: invariants for tests */
+Store.prototype.audit=function(){var errs=[],L=this.state.ledger;
+  for(var l in this.state.lots)this.state.lots[l].forEach(function(x){if(!(x.qty>0))errs.push('non-positive lot at '+l)});
+  for(var id in this.locs){var c=this.locs[id];if(c.kind==='face'||c.kind==='sky'){var q=this.qtyAt(id);if(q>c.capacity)errs.push('over capacity '+id+' '+q+'/'+c.capacity);
+    var lots=this.state.lots[id]||[];for(var i=0;i<lots.length;i++){if(c.kind==='face'&&lots[i].sku!==c.sku)errs.push('wrong sku at '+id);if(c.kind==='sky'&&(this.qtyAt(id,lots[i].sku)>=this.skus[lots[i].sku].casePack||this.skus[lots[i].sku].heavy))errs.push('full case/heavy on sky '+id)}}}
+  var expect=L.opening+L.received+L.returned-L.sold-L.shrink;var have=this.totalUnits();if(expect!==have)errs.push('ledger mismatch expect '+expect+' have '+have);
+  var dmg=this.qtyAt('DAMAGES');if(dmg!==L.shrink)errs.push('damages '+dmg+' != shrink '+L.shrink);
+  return errs};
+Store.prototype.serialize=function(){return JSON.stringify({state:this.state,skus:this.skus,layout:this.layout,rules:this.rules})};
+Store.prototype.load=function(catalog,json){var o=JSON.parse(json);this.init(catalog,{layout:o.layout,rules:o.rules});this.state=o.state;
+  for(var s in o.skus)if(this.skus[s]){this.skus[s].price=o.skus[s].price;this.skus[s].minQty=o.skus[s].minQty;this.skus[s].maxQty=o.skus[s].maxQty}return this};
+Store.prototype.exportJSON=function(){var self=this;var skus=[];for(var s in this.skus){var k=clone(this.skus[s]);k.onHand=this.onHand(+s);k.locations=(this.assign[s]||[]).slice();if(this.assign[s]&&this.assign[s].top)k.locations.push(this.assign[s].top);skus.push(k)}
+  return JSON.stringify({exported:'store-sim',day:this.state.day,layout:this.layout,rules:this.rules,skus:skus,
+    locations:Object.keys(this.locs).map(function(id){var l=clone(self.locs[id]);l.qty=self.qtyAt(id);return l}),
+    rolltainers:this.state.rolltainers,orders:this.state.orders,trucks:this.state.trucks,ledger:this.state.ledger,priceLog:this.state.priceLog,markdowns:this.state.markdowns},null,1)};
+
+/* ---------- PLAYABLE STOCKING TASK (off register) ---------- */
+/* GENERAL_SAFETY: generic safe-handling practice, NOT a company procedure (GUESS/general OSHA-style guidance) */
+var GENERAL_SAFETY=[
+  {id:'egress',q:'Before you start: where is the rolltainer?',ok:'Make sure it is out of exit routes and away from the electrical panel',bad:'Leave it wherever it fits, you will be quick'},
+  {id:'net',q:'The rolltainer is netted. How do you open it?',ok:'Unhook one side, stand to the side, open from the top and work the top layer first',bad:'Cut the bottom strap and pull the net off fast'},
+  {id:'cutter',q:'Opening cases:',ok:'Cut away from your body with a shallow blade, retract it after every cut',bad:'Stab deep through the top so it opens faster'},
+  {id:'ladder',q:'Reaching the top (sky) shelf:',ok:'Use the step ladder: 3 points of contact, never the top step',bad:'Climb the bottom shelf, it is just one box'}];
+Store.prototype.makeStockingTask=function(rng){rng=rng||Math.random;var self=this;
+  var rt=null;for(var i=0;i<this.state.rolltainers.length;i++)if(!this.state.rolltainers[i].tote&&this.qtyAt(this.state.rolltainers[i].id)>0){rt=this.state.rolltainers[i];break}
+  if(!rt){/* no freight staged: a small delivery for practice (counts as received) */
+    var ids=Object.keys(this.skus).filter(function(s){var k=self.skus[s];return !k.plu&&!k.ageRestricted&&!k.seasonal&&self.rules.toteCats.indexOf(k.category)<0&&!self.isFresh(+s)});
+    var man=[],used={};for(var n=0;n<8&&ids.length;n++){var s=+ids[Math.floor(rng()*ids.length)];if(used[s])continue;used[s]=1;var cs=this.skus[s].casePack;man.push({sku:s,qty:cs*(1+Math.floor(rng()*2))+Math.floor(rng()*cs*0.6)})}
+    var tot=0;man.forEach(function(l){tot+=l.qty});var save=this.rules.rolltainerCapacity;this.rules.rolltainerCapacity=Math.max(save,tot);
+    var r=this.receiveTruck(man);this.rules.rolltainerCapacity=save;var first=r.rolltainers[0].id;
+    /* DC rolltainers arrive mixed (ANECDOTAL): merge this delivery onto one RT */
+    r.rolltainers.slice(1).forEach(function(o){(self.state.lots[o.id]||[]).forEach(function(x){self._addLot(first,x.sku,x.qty,x.exp,x.recv)});delete self.state.lots[o.id];self.state.rolltainers=self.state.rolltainers.filter(function(z){return z.id!==o.id})});
+    rt=this.state.rolltainers.filter(function(x){return x.id===first})[0];rt.mixed=true}
+  var lines=[],L=this.state.lots[rt.id]||[],seen={};
+  L.forEach(function(lot){if(seen[lot.sku])return;seen[lot.sku]=1;var k=self.skus[lot.sku],q=self.qtyAt(rt.id,lot.sku),ids=self.assign[lot.sku]||[],loc=self.locs[ids[0]];
+    lines.push({sku:lot.sku,name:k.name,qty:q,casePack:k.casePack,cases:Math.ceil(q/k.casePack),heavy:k.heavy,aisle:loc.aisle,locId:loc.id,label:loc.label,tag:loc.tag||loc.label})});
+  return{rtId:rt.id,lane:rt.lane,lines:lines,parMin:this.rules.workRates.rtMinOffRegister,boxes:lines.reduce(function(a,l){return a+l.cases},0)}};
+/* label choices for a line: correct + 2 decoys */
+Store.prototype.labelChoices=function(line,rng){rng=rng||Math.random;var self=this,c=[line.locId];
+  var pool=Object.keys(this.locs).filter(function(id){var l=self.locs[id];return l.kind==='face'&&l.sku!=null&&l.sku!==line.sku&&l.zone==='sales'&&(l.aisle===line.aisle||rng()<.05)});
+  while(c.length<3&&pool.length){var p=pool.splice(Math.floor(rng()*pool.length),1)[0];c.push(p)}
+  return c.map(function(id){var l=self.locs[id];return{id:id,text:l.aisle+' · '+(l.tag||l.label),ok:id===line.locId}}).sort(function(){return rng()-.5})};
+/* expected overflow decision for the partial-case remainder after the shelf is full */
+Store.prototype.previewLot=function(rtId,sku){var ids=this.assign[sku]||[],q=this.qtyAt(rtId,sku),room=0;
+  for(var i=0;i<ids.length;i++)room+=this.locs[ids[i]].capacity-this.qtyAt(ids[i],sku);var left=Math.max(0,q-room),cs=this.skus[sku].casePack;
+  var part=left%cs,full=left-part;var sky=ids.top?this.skyRoom(sku,ids.top):0;return{qty:q,toShelf:q-left,fullCases:full/cs,fullUnits:full,partial:part,skyOk:part>0&&sky>=part,heavy:this.skus[sku].heavy}};
+/* work one SKU off the rolltainer. locId = where the player put it; overflow = 'sky'|'backroom' for the partial case */
+Store.prototype.workLot=function(rtId,sku,locId,overflow){var ids=this.assign[sku]||[],self=this,res={ok:true,errors:[],toShelf:0,toSky:0,toBack:0};
+  if(ids.indexOf(locId)<0){res.ok=false;res.errors.push('wrong-location');return res}
+  var pv=this.previewLot(rtId,sku);var order=[locId].concat(ids.filter(function(x){return x!==locId}));
+  for(var i=0;i<order.length;i++){var room=this.locs[order[i]].capacity-this.qtyAt(order[i],sku);if(room<=0)continue;
+    this._take(rtId,sku,room).forEach(function(x){self._addLot(order[i],sku,x.qty,x.exp,x.recv);res.toShelf+=x.qty})}
+  if(pv.partial>0){if(overflow==='sky'&&pv.skyOk){this._take(rtId,sku,pv.partial).forEach(function(x){self._addLot(ids.top,sku,x.qty,x.exp,x.recv);res.toSky+=x.qty})}
+    else if(overflow==='sky')res.errors.push(pv.heavy?'heavy-on-sky':'sky-full')}
+  this._take(rtId,sku,1e9).forEach(function(x){self._addLot('STOCKROOM',sku,x.qty,x.exp,x.recv);res.toBack+=x.qty});
+  if(overflow==='backroom'&&pv.skyOk)res.errors.push('partial-to-backroom');
+  return res};
+Store.prototype.finishRt=function(rtId,brokeDown,boxes){var self=this,empty=this.qtyAt(rtId)===0;
+  if(empty){this.state.rolltainers=this.state.rolltainers.filter(function(r){return r.id!==rtId});delete this.state.lots[rtId]}
+  if(brokeDown)this.state.cardboard+=boxes||0;else this.addHazard('exit-blocked','Flattened boxes left in the aisle (trip hazard)');
+  this.state.hazards=this.state.hazards.filter(function(h){return h.type!=='rt-egress'||h.text.indexOf(rtId)<0||!empty});return empty};
+var api={GENERAL_SAFETY:GENERAL_SAFETY,Store:Store,FORMATS:FORMATS,RECEIVING_FLOW:RECEIVING_FLOW,SAFETY:SAFETY,STORE_LAYOUT:STORE_LAYOUT,RULES:RULES,CAT_DEFAULTS:CAT_DEFAULTS};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.StoreModel=api;
+})(this);
+
+</script>
+<script>
+"use strict";
+/* ============ UTIL ============ */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const chance=p=>Math.random()<p;
+const fm=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toFixed(2);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const TAX=0.06625;function jclone(o){return JSON.parse(JSON.stringify(o))}
+/* ============ AUDIO (WebAudio synth) ============ */
+const Audio={ctx:null,master:null,vol:0.07,muted:false,amb:null,
+ init(){if(this.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:this.vol;this.master.connect(this.ctx.destination)}catch(e){}},
+ set(){if(this.master)this.master.gain.value=this.muted?0:this.vol},
+ tone(f,d,type='square',v=1,when=0){if(!this.ctx)return;const t=this.ctx.currentTime+when,o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+d+0.02)},
+ beep(){this.tone(1850,0.09,'square',0.5)},
+ buzz(){this.tone(110,0.28,'sawtooth',0.7);this.tone(98,0.28,'square',0.4)},
+ ching(){[1318,1568,2093].forEach((f,i)=>this.tone(f,0.25,'triangle',0.6,i*0.07));this.tone(3136,0.4,'sine',0.3,0.22)},
+ click(){this.tone(600,0.03,'square',0.3)},
+ good(){this.tone(660,0.1,'triangle',.5);this.tone(990,0.15,'triangle',.5,.08)},
+ ding(){this.tone(880,0.5,'sine',.5);this.tone(698,0.6,'sine',.5,.35)},
+ startAmb(){if(!this.ctx||this.amb)return;const notes=[523,659,784,659,587,698,880,698];let i=0;this.amb=setInterval(()=>{if(G.paused||!G.running)return;this.tone(notes[i%8],0.6,'sine',0.12);if(i%4==0)this.tone(notes[i%8]/2,1.2,'sine',0.08);i++},700)},
+ stopAmb(){clearInterval(this.amb);this.amb=null}};
+/* ============ CATALOG ============ */
+// [name, emoji, cents, category, flags] flags: t=taxable e=benefit-eligible aNN=age m=multipack w=per-lb pNNNN=PLU |holiday
+const RAW=[
+['White Bread','🍞',175,'food','e'],['Peanut Butter','🥜',250,'food','e'],['Mac & Cheese','🧀',100,'food','em'],['Ramen Noodles','🍜',35,'food','em'],['Chicken Soup','🥫',125,'food','em'],['Frosted Cereal','🥣',300,'food','e'],['Eggs Dozen','🥚',295,'food','e'],['Whole Milk','🥛',325,'food','e'],['Cheese Slices','🧀',275,'food','e'],['Hot Dogs','🌭',200,'food','e'],['Frozen Pizza','🍕',400,'food','e'],['Spaghetti','🍝',100,'food','e'],['Pasta Sauce','🫙',225,'food','e'],['Long Grain Rice','🍚',150,'food','e'],['Baked Beans','🫘',95,'food','em'],['Tuna Can','🐟',115,'food','em'],['Ground Coffee','☕',500,'food','e'],['Tea Bags','🍵',250,'food','e'],['Oatmeal','🥣',225,'food','e'],['Pancake Mix','🥞',200,'food','e'],['Maple Syrup','🍯',250,'food','e'],['Butter','🧈',425,'food','e'],['Yogurt Cup','🥄',100,'food','em'],['Ice Cream','🍨',350,'food','e'],['Frozen Waffles','🧇',250,'food','e'],['Saltine Crackers','🍘',200,'food','e'],['Potato Chips','🥔',200,'snack','e'],['Candy Bar','🍫',125,'snack','tem'],['Bubble Gum','🍬',100,'snack','te'],['Soda 2 Liter','🥤',225,'drink','te'],['Energy Drink','⚡',275,'drink','te'],['Water 24pk','💧',450,'drink','e'],['Fruit Juice','🧃',200,'drink','e'],['Sandwich Cookies','🍪',250,'snack','e'],['Microwave Popcorn','🍿',200,'snack','e'],['Beef Jerky','🥩',400,'snack','e'],['Dill Pickles','🥒',250,'food','e'],['Ketchup','🍅',175,'food','e'],['Hot Sauce','🌶️',150,'food','e'],['Pork Rinds','🥓',150,'snack','e'],
+['Bananas','🍌',59,'produce','ewp4011'],['Gala Apples','🍎',129,'produce','ewp4133'],['Yellow Onions','🧅',99,'produce','ewp4093'],['Russet Potatoes','🥔',89,'produce','ewp4072'],['Lemon','🍋',50,'produce','ep4053'],['Avocado','🥑',100,'produce','ep4046'],['Tomatoes','🍅',149,'produce','ewp4664'],
+['Paper Towels','🧻',125,'house','tm'],['Toilet Paper 6pk','🧻',550,'house','t'],['Dish Soap','🧽',150,'house','t'],['Laundry Detergent','🧺',450,'house','t'],['Bleach','🧴',300,'house','t'],['Trash Bags','🗑️',400,'house','t'],['Light Bulbs','💡',300,'house','t'],['AA Batteries','🔋',500,'house','t'],['Aluminum Foil','🥡',225,'house','t'],['Sponges','🧽',100,'house','t'],['Air Freshener','🌸',150,'house','t'],['Jar Candle','🕯️',200,'house','t'],['Duct Tape','🩶',350,'house','t'],
+['Toothpaste','🪥',125,'health','t'],['Toothbrush','🪥',100,'health','t'],['Shampoo','🧴',150,'health','t'],['Bandages','🩹',175,'health','t'],['Pain Reliever','💊',250,'health','t'],['Vitamins','💊',400,'health','t'],['Deodorant','🧼',300,'health','t'],['Razors','🪒',250,'health','t'],['Hand Lotion','🧴',200,'health','t'],['Cough Drops','🍬',150,'health','t'],['Nail Polish','💅',150,'beauty','t'],['Lip Balm','💄',100,'beauty','t'],['Hair Ties','🎀',100,'beauty','t'],
+['Bubbles','🫧',100,'toys','t'],['Bouncy Ball','⚽',100,'toys','t'],['Coloring Book','🖍️',125,'toys','t'],['Balloons','🎈',150,'party','t'],['Gift Bag','🎁',125,'party','t'],['Greeting Card','💌',99,'party','t'],['Party Plates','🍽️',150,'party','t'],['Glow Sticks','✨',100,'toys','t'],['Toy Car','🚗',200,'toys','t'],['Playing Cards','🃏',125,'toys','t'],
+['Dog Food','🐕',600,'pet','t'],['Cat Treats','🐈',225,'pet','t'],['Cat Litter','🪣',700,'pet','t'],['Motor Oil','🛢️',550,'auto','t'],['Phone Charger','🔌',500,'tech','t'],['Reading Glasses','👓',400,'health','t'],['Tube Socks','🧦',300,'apparel','t'],['Flip Flops','🩴',200,'apparel','t'],['Umbrella','☂️',500,'house','t'],['Notebook','📓',100,'school','t'],['Ballpoint Pens','🖊️',150,'school','t'],['Glue Stick','🧴',100,'school','t'],['Envelopes','✉️',125,'school','t'],
+['Restricted Smokes','🚬',899,'age','ta21'],['Lighter','🔥',150,'age','ta18'],['Spray Paint','🎨',400,'age','ta18'],['Nicotine Gum','🟪',1200,'age','ta18'],['Cough Syrup DXM','🧪',600,'age','ta18'],
+['Halloween Candy Bag','🍬',400,'season','te|halloween'],['Pumpkin Pail','🎃',200,'season','t|halloween'],['Spooky Mask','🎭',300,'season','t|halloween'],['Fake Cobwebs','🕸️',125,'season','t|halloween'],
+['Stuffing Mix','🍞',125,'season','e|thanks'],['Cranberry Sauce','🥫',150,'season','e|thanks'],['Pie Tins','🥧',150,'season','t|thanks'],['Gravy Packet','🥣',100,'season','e|thanks'],
+['Ornaments','🎄',300,'season','t|xmas'],['Wrapping Paper','🎁',250,'season','t|xmas'],['Candy Canes','🍭',100,'season','te|xmas'],['Tinsel','✨',125,'season','t|xmas'],
+['Party Hats','🥳',150,'season','t|ny'],['Noisemakers','📯',100,'season','t|ny'],['Chocolate Hearts','💝',500,'season','te|vday'],['Valentine Cards','💌',200,'season','t|vday'],
+['Mini Flags','🇺🇸',200,'season','t|july4'],['Sparkle Wands','🎆',300,'season','t|july4'],['Pastel Basket','🧺',300,'season','t|easter'],['Plastic Eggs','🥚',150,'season','t|easter'],
+['Friskies PF Wet Cat Food Chicken/Gravy 5.5oz','🐱',85,'pet','t'],
+['Del Monte Green Beans','🫘',150,'food','e'],
+['Febreze Plug Refill Rainforest 2ct','🫧',1250,'house','t'],
+['Bunny White Sandwich Bread 20oz','🍞',775,'food','e'],
+['DG Home Paper Towels 1 Roll','🧻',150,'house','t'],
+['Scrubbing Bubbles Bathroom Cleaner 20oz','🧴',450,'house','t'],
+['Coca-Cola Original 20oz','🥤',125,'drink','te']];
+const FREIGHT_SKUS_BY_NAME={
+ 'Friskies PF Wet Cat Food Chicken/Gravy 5.5oz':'0109-0601',
+ 'Del Monte Green Beans':'0994-7804',
+ 'Febreze Plug Refill Rainforest 2ct':'3955-2501',
+ 'Bunny White Sandwich Bread 20oz':'1647-6852',
+ 'DG Home Paper Towels 1 Roll':'0925-9148',
+ 'Scrubbing Bubbles Bathroom Cleaner 20oz':'9191-0611',
+ 'Coca-Cola Original 20oz':'0905-3026'
+};
+const CAT=RAW.map((r,i)=>{const [fl,hol]=r[4].split('|');const it={id:i,name:r[0],emo:r[1],price:r[2],cat:r[3],tax:fl.includes('t'),ebt:fl.includes('e'),multi:fl.includes('m'),weighted:fl.includes('w'),hol:hol||null,sku:FREIGHT_SKUS_BY_NAME[r[0]]||null};
+ const pm=fl.match(/p(\d{4})/);if(pm)it.plu=pm[1];const am=fl.match(/a(\d\d)/);if(am)it.age=+am[1];
+ it.bc=it.plu?null:('0'+String(hash(r[0])).padStart(10,'7').slice(0,10)+(i%10));return it});
+const PLU_LIST=CAT.filter(i=>i.plu);
+/* ===== inventory link: the register sells FROM the data model ===== */
+const INV_KEY='dgStoreSim.inv.v1';let STORE;
+function initStore(){STORE=new StoreModel.Store();try{const j=localStorage.getItem(INV_KEY);if(j){STORE.load(CAT,j);if(STORE.audit().length)throw 0;return}}catch(e){}STORE.init(CAT)}
+function syncPrices(){if(!STORE)return;for(const it of CAT){const k=STORE.skus[it.id];if(!k)continue;const md=STORE.state.markdowns[it.id];it.md=md?md.pct:0;it.price=STORE.price(it.id)}}
+function safetyOn(){return SV.safety!==false&&STORE.rules.safetyEvents}
+function preShiftHtml(){const tags=STORE.pendingTags(),hz=STORE.state.hazards;if(!tags.length&&!hz.length)return'';
+ return `<h3>🗂 Before you open</h3>${tags.length?`<p>🏷 <b>${tags.length} price-change tag(s)</b> to hang: ${tags.slice(0,4).map(t=>STORE.skus[t.sku].name+' '+fm(t.from)+'→'+fm(t.to)).join(', ')}${tags.length>4?'…':''}. Unhung tags cause price disputes.</p><div class="row"><button class="alt" id="psT">Hang tags now (−${tags.length*8}s of shift)</button></div>`:''}
+ ${hz.length?`<p>⚠️ <b>Safety walk:</b> ${hz.map(h=>h.text).join('; ')}.</p><div class="row"><button class="alt" id="psH">Fix hazards now (−${hz.length*12}s)</button></div><p class="sub">Unfixed hazards risk a safety audit fine at clock-out.</p>`:''}`}
+function mountPreShift(){const t=$('#psT'),h=$('#psH');
+ if(t)t.onclick=()=>{const n=STORE.hangTags();G.t=Math.max(30,G.t-n*8);saveStore();t.disabled=true;t.textContent='✔ Tags hung';toast(`🏷 Hung ${n} shelf tag(s)`,'good');renderHud()};
+ if(h)h.onclick=()=>{const n=STORE.state.hazards.length;while(STORE.state.hazards.length)STORE.fixHazard(STORE.state.hazards[0].id);G.t=Math.max(30,G.t-n*12);saveStore();h.disabled=true;h.textContent='✔ Hazards fixed';toast('⚠️ Safety hazards fixed','good');renderHud()}}
+function calSync(){if(!STORE)return;STORE.rules.weekdayOffset=dayDate(1).getDay()-1;STORE.rules.truckDays=[4];/* game calendar truck day (Thu) */STORE.syncDay(SV.day);saveStore()}
+function saveStore(){try{localStorage.setItem(INV_KEY,STORE.serialize())}catch(e){}}
+function shelfQty(it){if(it&&it.sku&&parent.STORE3D&&parent.STORE3D.freightAvailable)return parent.STORE3D.freightAvailable(it.sku);return STORE?STORE.onHand(it.id).shelf:1}
+function totalQty(it){if(it&&it.sku&&parent.STORE3D&&parent.STORE3D.freight){const f=parent.STORE3D.freight(),r=f&&f.state&&f.state.items&&f.state.items[it.sku];if(r)return r.opening+r.received-r.sold}return STORE?STORE.onHand(it.id).total:0}
+
+const byName=n=>CAT.find(i=>i.name===n);
+/* ============ CALENDAR ============ */
+const START=new Date(2026,9,1);
+function dayDate(d){const x=new Date(START);x.setDate(x.getDate()+d-1);return x}
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=x=>`${DOW[x.getDay()]} ${MON[x.getMonth()]} ${x.getDate()}`;
+function holidayOf(x){const m=x.getMonth(),d=x.getDate();
+ if(m==9&&d>=20)return{key:'halloween',name:'Halloween Week 🎃'};
+ if(m==10&&d>=18&&d<=28)return{key:'thanks',name:'Thanksgiving Rush 🦃'};
+ if(m==11&&d<=24)return{key:'xmas',name:'Holiday Season 🎄'};
+ if((m==11&&d>=26)||(m==0&&d<=2))return{key:'ny',name:'New Year 🥳'};
+ if(m==1&&d<=14)return{key:'vday',name:"Valentine's 💝"};
+ if((m==2&&d>=20)||(m==3&&d<=10))return{key:'easter',name:'Spring Baskets 🐣'};
+ if((m==5&&d>=25)||(m==6&&d<=4))return{key:'july4',name:'Fourth of July 🎆'};
+ return null}
+const isSeniorDay=x=>x.getDay()==2;
+const isTruckDay=x=>x.getDay()==4;
+/* ============ SAVE ============ */
+const SAVE_KEY='dgCashierSim.v1';
+const UPGRADES=[
+ {id:'scanner',name:'Turbo Scanner',emo:'🔫',cost:40,desc:'No more scanner jams'},
+ {id:'tray',name:'Big Drawer Tray',emo:'🗃️',cost:60,desc:'Shows a change hint in the drawer'},
+ {id:'bagger',name:'Auto-Bagger 3000',emo:'🛍️',cost:90,desc:'Bagging happens automatically'},
+ {id:'coffee',name:'Break Room Coffee',emo:'☕',cost:15,desc:'Consumable: +45s on the next shift clock',consumable:true},
+ {id:'mat',name:'Comfy Anti-Fatigue Mat',emo:'🧘',cost:50,desc:'Customers lose patience 25% slower'},
+ {id:'tag',name:'Shiny Name Tag',emo:'📛',cost:30,desc:'+25% tips ("Hi, I\'m your cashier!")'},
+ {id:'speaker',name:'Lucky Radio',emo:'📻',cost:35,desc:'Announcement trivia pays double'},
+ {id:'plu',name:'Laminated PLU Cheat Sheet',emo:'📋',cost:25,desc:'PLU keypad always shows the code list'}];
+const DEF={day:1,money:0,rep:3,diff:'normal',ups:{},coffee:0,ach:{},muted:false,stats:{served:0,perfectChange:0,coupons:0,badCoupons:0,ids:0,refusals:0,thieves:0,polite:0,snippy:0,pennies:0,declines:0,returns:0,spills:0,jams:0,tapes:0,trivia:0,lost:0,mystery:0,suspends:0,priceChecks:0,plus:0,days:0,bestDay:0,drawerPerfect:0,totalTips:0,senior:0,benefit:0,checks:0,endlessBest:0,mgrBonus:0,toddler:0},tips:true,vol:7};
+let SV=load();initStore();calSync();syncPrices();
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s){const m=Object.assign(jclone(DEF),s);m.stats=Object.assign(jclone(DEF.stats),s.stats||{});return m}}catch(e){}return jclone(DEF)}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
+/* ============ ACHIEVEMENTS (37) ============ */
+const ACH=[
+['first','🧾','First Customer','Ring up your first customer',s=>s.served>=1],['s25','🙂','Getting the Hang','Serve 25 customers',s=>s.served>=25],['s100','😎','Register Regular','Serve 100 customers',s=>s.served>=100],['s300','👑','Front-End Royalty','Serve 300 customers',s=>s.served>=300],
+['change1','🪙','Exact Change Artist','Give perfect change 10 times',s=>s.perfectChange>=10],['change2','💰','Human Coin Sorter','Give perfect change 50 times',s=>s.perfectChange>=50],
+['coup1','✂️','Clipper','Accept 10 valid coupons',s=>s.coupons>=10],['coup2','🕵️‍♀️','Coupon Cop','Reject 10 bad coupons',s=>s.badCoupons>=10],
+['id1','🪪','Carding Pro','Check 10 IDs correctly',s=>s.ids>=10],['id2','🚫','Not Today','Correctly refuse 5 age-restricted sales',s=>s.refusals>=5],
+['thief','🛒','Bottom of Basket','Catch 3 hidden items',s=>s.thieves>=3],['polite','😇','Sweetheart','Give 50 polite replies',s=>s.polite>=50],['snip','🙄','Attitude Problem','Give 10 snippy replies',s=>s.snippy>=10],
+['penny','🟤','Penny Pincher','Count out a penny-pile payment',s=>s.pennies>=1],['decl','💳','Try Another Card','Handle 5 card declines',s=>s.declines>=5],['ret','↩️','Return Desk Hero','Process 5 valid returns',s=>s.returns>=5],
+['spill','🧹','Cleanup on Aisle 4','Call cleanup 3 times',s=>s.spills>=3],['jam','🔧','Scanner Whisperer','Fix 3 scanner jams',s=>s.jams>=3],['tape','📜','Roll With It','Change the receipt roll 3 times',s=>s.tapes>=3],
+['triv','📣','Attention Shoppers','Answer 5 trivia announcements',s=>s.trivia>=5],['lost','🧸','Lost & Found','Help reunite a lost child',s=>s.lost>=1],['myst','🎩','Mystery Solved','Impress a mystery shopper',s=>s.mystery>=1],
+['susp','⏸️','Be Right Back','Suspend a transaction',s=>s.suspends>=1],['pc','📞','Price Check, Register 2','Do 5 price checks',s=>s.priceChecks>=5],['plu','🍌','Produce Pro','Key in 15 PLUs',s=>s.plus>=15],
+['d1','📅','First Shift','Finish a shift',s=>s.days>=1],['d7','🗓️','One Week Down','Finish 7 shifts',s=>s.days>=7],['d30','🏅','Employee of the Month','Finish 30 shifts',s=>s.days>=30],
+['big','🤑','Big Day','Take home $100+ in one shift',s=>s.bestDay>=10000],['drawer','🎯','Penny Perfect','Count a balanced drawer perfectly 3 times',s=>s.drawerPerfect>=3],['tips','🫙','Tip Jar Hero','Earn $25 in total tips',s=>s.totalTips>=2500],
+['senior','👵','Senior Day Sweetie','Apply 5 senior discounts',s=>s.senior>=5],['ben','🥫','Split Tender Expert','Run 5 benefit-card splits',s=>s.benefit>=5],['chk','✍️','No Checks Please','Politely refuse 3 checks',s=>s.checks>=3],
+['endl','♾️','Marathon','Serve 25 in one endless shift',s=>s.endlessBest>=25],['mgr','👔','Manager\'s Pet','Get 3 neatness bonuses',s=>s.mgrBonus>=3],['tod','🧒','Candy Negotiator','Handle 3 toddler candy grabs',s=>s.toddler>=3]];
+function checkAch(){for(const [id,ic,nm,ds,f] of ACH){if(!SV.ach[id]&&f(SV.stats)){SV.ach[id]=Date.now();toast(`🏆 Achievement: ${ic} ${nm}`,'good');Audio.ding()}}save()}
+/* ============ CUSTOMERS (25 personalities) ============ */
+const P=[
+ {id:'regular',nm:'Doris (Regular)',f:['👵','🧓'],g:["Hiya hon! Same as always. Did you hear about the new traffic light on Route 40?","Oh good, it's you! The other register's always so slow."],pay:{cash:3,card:1},n:[3,6],tip:.5,chat:1},
+ {id:'parent',nm:'Rushed Parent',f:['👩‍👧‍👦','👨‍👧','👩‍👦'],g:["Sorry, sorry, we're late for practice — can we hurry?","Please be quick, they've had sugar."],pay:{card:3,mobile:1},n:[3,7],pat:.7,toddler:.55},
+ {id:'newbie',nm:'First-Timer',f:['🧑','🙋'],g:["Um, is this where I pay? Do you guys take checks?","First time here! Wow, everything's so cheap."],pay:{check:3,cash:1},n:[2,4]},
+ {id:'coupon',nm:'Coupon Master',f:['🧔','👩‍🦰'],g:["I've got a few coupons. Okay, more than a few.","Binder's organized by aisle. Let's do this."],pay:{cash:1,card:1},n:[4,8],coupons:[3,6]},
+ {id:'penny',nm:'Penny Counter',f:['👴'],g:["I've been saving these in a pickle jar since '09.","Hope you don't mind, I'm paying in change."],pay:{pennies:1},n:[1,3],pat:1.6},
+ {id:'haggler',nm:'Price Haggler',f:['😏','🤨'],g:["Now, the sign back there said something different...","Before you ring that, I want to talk about prices."],pay:{cash:2,card:1},n:[2,5],dispute:1},
+ {id:'thief',nm:'Suspicious Shopper',f:['🕶️','🧢'],g:["Just this stuff. Real quick.","...Nice weather. Just ring it up."],pay:{cash:1,card:1},n:[1,3],hidden:1},
+ {id:'nowallet',nm:'Forgot Wallet',f:['😳','🤦'],g:["Okay, ready when you are!","Grabbing a few things before work."],pay:{nowallet:1},n:[3,5]},
+ {id:'return',nm:'Return Request',f:['🙎','🙍‍♂️'],g:["Hi, I need to return this. I've got the receipt... somewhere.","This didn't work. Can I get my money back?"],pay:{ret:1},n:[0,0]},
+ {id:'age',nm:'Age-Restricted Buyer',f:['🧑‍🦱','👱','🧢'],g:["Just these, and, uh, one of those please.","Pack of the usual, thanks."],pay:{cash:1,card:2},n:[1,3],age:1},
+ {id:'weather',nm:'Weather Talker',f:['🌦️','👨‍🦳'],g:["Supposed to get a nor'easter Thursday. You got your milk and bread?","Humidity's brutal. Typical summer."],pay:{cash:1,card:1},n:[2,5],chat:1},
+ {id:'benefit',nm:'Benefit Card Shopper',f:['👩','👨'],g:["I'll use my benefit card for the food, card for the rest.","Benefit card first, please."],pay:{benefit:1},n:[4,8]},
+ {id:'gift',nm:'Gift Card Holder',f:['🤗','🧑‍🎄'],g:["My aunt gave me a gift card! Let's see how far it goes.","I got a gift card for my birthday."],pay:{gift:1},n:[2,5]},
+ {id:'tech',nm:'Phone Payer',f:['🧑‍💻','📱'],g:["Can I just tap my phone?","You guys take phone pay right?"],pay:{mobile:1},n:[1,4],pat:.85},
+ {id:'senior',nm:'Senior Shopper',f:['👵','👴'],g:["Is it still senior day? I never remember.","Tuesday's my day, sweetie."],pay:{cash:2,card:1},n:[2,5],senior:1},
+ {id:'contractor',nm:'Contractor',f:['👷','👷‍♀️'],g:["Grabbing a bunch for the crew.","Need water, tape, and snacks for the job site."],pay:{card:2,cash:1},n:[5,9],bulk:1},
+ {id:'teen',nm:'Teenager',f:['🧑‍🎤','👦'],g:["Yo. Just snacks.","Can I get these? My friend's waiting outside."],pay:{cash:2,mobile:1},n:[2,4],teen:1},
+ {id:'nurse',nm:'Night-Shift Nurse',f:['👩‍⚕️','🧑‍⚕️'],g:["Twelve hour shift. Just need coffee and snacks.","Long night. Thank you for being open."],pay:{card:1},n:[2,4],pat:.8,tip:.6},
+ {id:'trucker',nm:'Long-Haul Trucker',f:['🧔‍♂️','🚚'],g:["Fuelin' up. Jerky and coffee, the essentials.","Just passing through on the Expressway."],pay:{cash:1},n:[2,4],tip:.4},
+ {id:'student',nm:'College Student',f:['🎓','🧑‍🎓'],g:["Ramen. So much ramen.","Hopefully my card works this time..."],pay:{card:1},n:[2,5],decline:.5},
+ {id:'exact',nm:'Exact-Change Grandma',f:['👵'],g:["I'll have exact change, dear, I always do.","Let me find my coin purse."],pay:{exact:1},n:[2,4],tip:.3},
+ {id:'party',nm:'Party Planner',f:['🥳','🎉'],g:["Birthday party in an hour, help!","Balloons, plates, everything!"],pay:{card:2,cash:1},n:[4,7],party:1},
+ {id:'pet',nm:'Pet Lover',f:['🐶','🐱'],g:["Gotta spoil the babies.","My cat only eats the fancy treats."],pay:{card:1,cash:1},n:[2,4],pet:1},
+ {id:'confused',nm:'Confused Shopper',f:['😵‍💫','🤔'],g:["Was this on sale? I think it was on sale.","Wait, is this the line?"],pay:{card:1,cash:1},n:[2,4],dispute:.5},
+ {id:'holiday',nm:'Holiday Shopper',f:['🎅','🧙','🦃'],g:["Holidays came out of nowhere this year!","Gotta decorate before the in-laws show up."],pay:{card:1,cash:1},n:[3,6],seasonal:1}];
+const REPLIES={p:["Of course! Take your time 😊","Great to see you! How's your day?","No problem at all!"],n:["Okay.","Mm-hm.","Next item."],s:["Can you hurry up?","Not my problem.","Whatever."]};
+/* ============ STATE ============ */
+const DIFF={chill:{len:300,rate:1.35,pat:1.5,events:.6,decline:.3},normal:{len:240,rate:1,pat:1,events:1,decline:1},hardcore:{len:180,rate:.7,pat:.7,events:1.6,decline:1.5}};
+let G={running:false,paused:false};
+function lcdActiveRegister(){var n=Number(window.LCD_REGISTER_NUMBER);return Number.isInteger(n)&&n>=1&&n<=3?n:2}
+const DEN=[2000,1000,500,100,25,10,5,1];const DEN_N={2000:'$20',1000:'$10',500:'$5',100:'$1',25:'25¢',10:'10¢',5:'5¢',1:'1¢'};
+function newDrawer(){return{2000:2,1000:5,500:5,100:20,25:40,10:50,5:40,1:50}}
+const drawerTotal=d=>DEN.reduce((s,k)=>s+k*d[k],0);
+/* ============ PURE MONEY / TAX / COUPON LOGIC ============ */
+function calc(lines,opts={}){let sub=0,disc=0,taxable=0,ebtAmt=0;
+ for(const l of lines){if(l.void)continue;const gross=l.price*l.qty;const d=Math.min(gross,l.disc||0);sub+=gross;disc+=d;const net=gross-d;if(l.tax)taxable+=net;if(l.ebt)ebtAmt+=net}
+ const pre=sub-disc;const order=opts.orderDisc?Math.min(opts.orderDisc,pre):0;
+ const tr=pre>0?taxable/pre:0,er=pre>0?ebtAmt/pre:0;
+ const taxableAfter=Math.round(taxable-order*tr);const tax=Math.round(taxableAfter*TAX);
+ // benefit-eligible: eligible net, plus tax on eligible taxable portion is waived in practice; we cover eligible net only
+ return{sub,disc:disc+order,tax,total:pre-order+tax,ebtEligible:Math.round(ebtAmt-order*er),taxable:taxableAfter}}
+function makeChangeGreedy(amt,drawer){const out={};let r=amt;for(const d of DEN){let n=Math.min(Math.floor(r/d),drawer?drawer[d]:1e9);if(n>0){out[d]=n;r-=n*d}}return r===0?out:null}
+function couponValid(c,lines,day){if(c.exp<day)return{ok:false,why:'expired'};const live=lines.filter(l=>!l.void&&!l.coupon);
+ if(c.kind==='mfr'||c.kind==='bogo'){const l=live.find(x=>x.itemId===c.itemId);if(!l)return{ok:false,why:'item not purchased'};if(c.kind==='bogo'&&l.qty<2)return{ok:false,why:'needs 2 of the item'};return{ok:true,line:l}}
+ if(c.kind==='store'){const s=live.reduce((a,l)=>a+l.price*l.qty,0);return s>=c.min?{ok:true}:{ok:false,why:`needs ${fm(c.min)} purchase`}}
+ if(c.kind==='pct'){const l=live.find(x=>CAT[x.itemId]&&CAT[x.itemId].cat===c.cat);return l?{ok:true,line:l}:{ok:false,why:'no '+c.cat+' items'}}
+ return{ok:false,why:'unknown'}}
+/* ============ UI HELPERS ============ */
+function toast(t,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),2900);while($('#toasts').children.length>4)$('#toasts').firstChild.remove()}
+function floatTxt(t,x,y,col){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';if(col)d.style.color=col;document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function modal(html,mount){$('#modal').innerHTML=html;$('#ov').classList.remove('hidden');document.body.classList.add('mo');G.modalOpen=true;G.kp=null;if(mount)mount($('#modal'))}
+function closeModal(){$('#ov').classList.add('hidden');document.body.classList.remove('mo');$('#modal').innerHTML='';G.modalOpen=false;G.kp=null}
+function say(t,who){$('#say').textContent=t;$('#who').textContent=who!=null?who:(G.cur?G.cur.p.nm:'')}
+function keypad(title,hint,cb,opts={}){let v='';const money=opts.money;
+ const show=()=>{$('#kpv').textContent=money?fm(+v||0):(v||'—')};
+ modal(`<h2>${title}</h2><div>${hint||''}</div><div class="kpd" id="kpv"></div><div class="kp">${[1,2,3,4,5,6,7,8,9,'⌫',0,'00'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="row">${opts.noCancel?'':'<button class="alt" id="kpC">Cancel</button>'}<button class="grn" id="kpOK">Enter</button></div>`,m=>{
+  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{Audio.click();const k=b.dataset.k;if(k==='⌫')v=v.slice(0,-1);else if(v.length<8)v+=k;show()});
+  $('#kpOK').onclick=()=>{closeModal();cb(money?(+v||0):v)};if($('#kpC'))$('#kpC').onclick=()=>{closeModal();opts.cancel&&opts.cancel()};show()});
+ G.kp={add:k=>{if(k==='Backspace')v=v.slice(0,-1);else if(v.length<8)v+=k;show()},ok:()=>$('#kpOK').click()}}
+function managerWait(msg,secs,cb){const ms=secs*1000/(G.fast||1);modal(`<h2>👔 ${msg}</h2><p>Manager Rhonda is walking over from the stockroom…</p><div class="bar"><b id="mb"></b></div>`,()=>{requestAnimationFrame(()=>{const b=$('#mb');if(b){b.style.transitionDuration=ms+'ms';b.style.width='100%'}})});setTimeout(()=>{closeModal();cb()},ms)}
+/* ============ SHIFT ============ */
+function startShift(endless){Audio.init();if(Audio.ctx&&Audio.ctx.state==='suspended')Audio.ctx.resume();Audio.startAmb();$('#title').classList.add('hidden');
+ const d=dayDate(SV.day),D=DIFF[SV.diff];
+ Object.assign(G,{running:true,paused:false,endless:!!endless,date:d,hol:holidayOf(d),senior:isSeniorDay(d),truck:isTruckDay(d),
+  t:endless?0:D.len+(SV.coffee?45:0),len:D.len,D,queue:[],cur:null,lines:[],belt:[],sel:-1,drawer:newDrawer(),expectedCash:0,susp:[],
+  tape:20,jam:false,tapeOut:false,spill:false,spillT:0,nextCust:1.5,nextEvent:R(25,45),stress:0,orderDisc:0,
+  st:{served:0,mistakes:0,good:0,tips:0,sat:[],bonus:0,lost:0,shrink:0,rude:0},note:managerNote(),phase:'idle',started:false});
+ if(SV.coffee){SV.coffee--;save();toast('☕ Coffee kicked in: +45 seconds!','good')}
+ G.startCash=drawerTotal(G.drawer);
+ calSync();syncPrices();if(safetyOn()&&!endless&&chance(.35))STORE.randomHazard();buildShelves();renderAll();say('Register is open!','');$('#face').textContent='🙂';$('#replies').innerHTML='';
+ const intro=`<h2>📅 ${endless?'Endless Shift':'Day '+SV.day} — ${fmtD(d)}</h2>${G.hol?`<p>🎉 <b>${G.hol.name}</b>: seasonal items & shoppers!</p>`:''}${G.senior?'<p>👵 <b>Senior Discount Tuesday</b>: press the 👵 button for seniors who ask (10% off).</p>':''}${G.truck?'<p>🚚 <b>Truck Day</b>: expect a rush mid-shift.</p>':''}<h3>📝 Manager's Note</h3><p>"${G.note.text}" <span class="sub">(+$5 bonus)</span></p><p class="sub">Shift: ${endless?'Endless — ends when you clock out or reputation drops to 0.5':Math.round(G.t/6)/10+' minutes'} • Difficulty: ${SV.diff}</p>${preShiftHtml()}<div class="row"><button class="grn" id="go">Open Register</button></div>`;
+ modal(intro,()=>{mountPreShift();$('#go').onclick=()=>{closeModal();G.started=true;tick.last=performance.now();if(SV.tips&&SV.day<=2&&!endless)tutorial(0)}});
+ clearInterval(G.iv);G.iv=setInterval(tick,250)}
+function managerNote(){return pick([
+ {text:'Serve at least 10 customers today. Smile!',k:'served',goal:10},{text:'Zero drawer discrepancy tonight, please. Count those pennies.',k:'drawer',goal:0},
+ {text:'Keep mistakes under 4. Corporate is watching.',k:'mist',goal:4},{text:'Earn $3 in tips — be charming!',k:'tips',goal:300},{text:'Be polite to everybody. Rumor is a mystery shopper is in town.',k:'rude',goal:0}])}
+function tick(){if(!G.running)return;const now=performance.now();const dt=Math.min(1,(now-(tick.last||now))/1000)*(G.fast||1);tick.last=now;if(G.paused||!G.started)return;
+ if(!G.endless){G.t-=dt;if(G.t<=0){G.t=0;if(!G.modalOpen||G.phase==='idle'||G.phase==='scan'){endShift();return}}}else G.t+=dt;
+ const el=G.endless?G.t:G.len-G.t;const rush=G.endless?Math.floor(G.t/60)%3==2:(el>G.len*0.4&&el<G.len*0.65);G.rush=rush;
+ G.nextCust-=dt*(rush?1.7:1)*(G.truck&&rush?1.25:1);
+ if(G.nextCust<=0){if(G.queue.length<7)G.queue.push(genCustomer());G.nextCust=(R(14,24)*G.D.rate)/(1+Math.min(SV.day,20)*0.03)}
+ if(!G.cur&&G.queue.length&&!G.modalOpen&&G.phase==='idle')nextCustomer();
+ const matF=SV.ups.mat?0.75:1;
+ if(G.cur&&G.phase==='scan'&&!G.modalOpen){G.cur.pat-=dt*(0.9+G.queue.length*0.18)*matF/(G.cur.p.pat||1)/G.D.pat*(G.spill?1.3:1);
+  if(G.cur.pat<=0){G.cur.pat=0;walkOut()}}
+ for(const q of G.queue)q.pat-=dt*0.3*matF/G.D.pat;
+ const lost=G.queue.filter(q=>q.pat<=0);if(lost.length){G.queue=G.queue.filter(q=>q.pat>0);G.st.lost+=lost.length;SV.rep=clamp(SV.rep-.08*lost.length,0,5);toast(`😤 ${lost.length} customer(s) gave up and left the line!`,'bad')}
+ G.stress=clamp(G.queue.length/6,0,1);
+ if(G.spill){G.spillT+=dt;if(G.spillT>30){G.spillT=0;toast('⚠️ Someone almost slipped on that spill!','bad');SV.rep=clamp(SV.rep-.1,0,5)}}
+ if(!G.noEvents){G.nextEvent-=dt*G.D.events;if(G.nextEvent<=0&&!G.modalOpen){G.nextEvent=R(30,55);randomEvent()}}
+ if(G.endless&&SV.rep<=0.5&&!G.modalOpen){endShift();return}
+ renderHud()}
+/* ============ CUSTOMER GEN ============ */
+function weightedKey(o){const t=Object.values(o).reduce((a,b)=>a+b,0);let r=Math.random()*t;for(const k in o){r-=o[k];if(r<=0)return k}return Object.keys(o)[0]}
+function availItems(){return CAT.filter(i=>!i.hol||(G.hol&&G.hol.key===i.hol))}
+function genCustomer(forceId){const day=SV.day;let pool=P.filter(p=>{
+  if(p.id==='holiday'&&!G.hol)return false;if(p.id==='senior'&&!G.senior&&chance(.6))return false;
+  if(day<=1&&['thief','nowallet','return','haggler','benefit','coupon','age','penny'].includes(p.id))return false;
+  if(day<=2&&['thief','return','nowallet'].includes(p.id))return false;return true});
+ const p=forceId?P.find(x=>x.id===forceId):pick(pool);const c={p,face:pick(p.f),pat:100,sat:70,items:[],coupons:[],hidden:null,polite:0,rude:0,mystery:chance(day>3?.08:.04),id:Math.random()};
+ const av0=availItems();const av=av0.filter(i=>shelfQty(i)>0);if(!av.length)av.push(...av0);const reg=av.filter(i=>!i.age);const plus=PLU_LIST.filter(i=>shelfQty(i)>0);const oos=av0.filter(i=>!i.age&&shelfQty(i)<=0);if(oos.length&&chance(.25))c.oos=pick(oos);
+ const n=R(p.n[0],p.n[1])+(SV.diff==='hardcore'?1:0)*(p.n[1]?1:0);
+ const choose=f=>{const a=reg.filter(f);return a.length?pick(a):pick(reg)};
+ for(let i=0;i<n;i++){let it;
+  if(p.bulk&&chance(.5))it=choose(i=>i.multi||['house','drink'].includes(i.cat));
+  else if(p.party&&chance(.6))it=choose(i=>i.cat==='party'||i.cat==='snack');
+  else if(p.pet&&chance(.6))it=choose(i=>i.cat==='pet');
+  else if(p.seasonal&&chance(.7))it=choose(i=>i.hol);
+  else if(p.teen&&chance(.6))it=choose(i=>['snack','drink'].includes(i.cat));
+  else if(p.id==='benefit'&&chance(.6))it=choose(i=>i.ebt);
+  else if(p.id==='student'&&chance(.5))it=byName('Ramen Noodles');
+  else if(G.hol&&chance(.15))it=choose(i=>i.hol);
+  else if(chance(day>=2?.12:.07))it=plus.length?pick(plus):choose(i=>!i.plu);
+  else it=choose(i=>!i.plu);
+  c.items.push(mkInst(it,day))}
+ if(p.age||(p.teen&&chance(.3))){const ai=pick(CAT.filter(i=>i.age));c.items.push(mkInst(ai,day));
+  const now=G.date;const ageY=p.teen?R(15,20):pick([R(18,20),R(21,60),R(21,60),20,21]);const dob=new Date(now);dob.setFullYear(now.getFullYear()-ageY);dob.setDate(dob.getDate()+pick([-40,-5,3,15,60]));
+  const exp=new Date(now);exp.setDate(exp.getDate()+(chance(.18)?-R(3,300):R(30,1500)));c.idc={dob,exp,name:pick(['Jordan T.','Casey M.','Riley P.','Sam K.','Taylor B.','Alex R.'])}}
+ if(p.hidden||(day>3&&chance(.05))){c.hidden=mkInst(pick(reg.filter(i=>i.price>=250&&!i.plu)),day);c.thief=!!p.hidden||chance(.5)}
+ if(p.dispute&&chance(p.dispute)||chance(.05)){const cand=c.items.filter(x=>!x.it.plu&&!x.it.age&&x.it.price>50);if(cand.length){const x=pick(cand);x.dispute={sign:x.it.price-pick([25,50,75,100].filter(v=>v<x.it.price)),right:chance(.45)}}}
+ if(p.coupons||(day>1&&chance(.12))){const k=p.coupons?R(p.coupons[0],p.coupons[1]):1;for(let i=0;i<k;i++)c.coupons.push(mkCoupon(c,day))}
+ for(const x of c.items){const pt=STORE.pendingTagFor(x.it.id);if(pt&&!x.dispute&&!x.it.plu&&chance(.6))x.dispute={sign:pt.from,right:pt.from<pt.to,tag:true}}
+ if(p.toddler&&chance(p.toddler))c.toddler=true;
+ c.pay=weightedKey(p.pay);if(G.senior&&p.senior)c.wantSenior=true;
+ if(p.id==='return'){const it=pick(reg.filter(i=>i.price>=150&&!i.plu));const days=chance(.65)?R(1,28):R(35,90);c.ret={it,days,hasReceipt:chance(.8)}}
+ return c}
+function mkInst(it,day){const x={it,uid:String(Math.random()).slice(2),qty:1};
+ if(it.weighted)x.lbs=Math.round((Math.random()*2.6+0.4)*100)/100;
+ if(it.multi&&chance(.4))x.qty=R(2,5);
+ if(!it.plu&&chance(day>=2?.1:.04))x.damaged=true;
+ if(!it.plu&&!it.age&&!x.damaged&&chance(.07)){x.clear=true;x.fakeClear=chance(.3)}
+ return x}
+function mkCoupon(c,day){const live=c.items.filter(x=>!x.it.plu&&!x.it.age);const r=Math.random();const base={exp:day+R(0,12)};
+ if(chance(.18))base.exp=day-R(1,9);
+ if(r<.45&&live.length){const x=pick(live);let itemId=x.it.id;if(chance(.2))itemId=pick(CAT.filter(i=>!i.plu&&!i.age)).id;return Object.assign(base,{kind:'mfr',itemId,off:pick([25,50,75,100])})}
+ if(r<.6&&live.length){const x=pick(live);if(chance(.6))x.qty=Math.max(x.qty,2);return Object.assign(base,{kind:'bogo',itemId:x.it.id})}
+ if(r<.8)return Object.assign(base,{kind:'store',min:pick([1000,1500,2000]),off:pick([200,300,500])});
+ return Object.assign(base,{kind:'pct',cat:pick(['house','health','snack','food','party']),pct:pick([10,15,20,25])})}
+function couponText(c){const n=c.itemId!=null?CAT[c.itemId].name:'';
+ if(c.kind==='mfr')return`MFR: ${fm(c.off)} off ${n}`;if(c.kind==='bogo')return`BOGO FREE: ${n}`;if(c.kind==='store')return`STORE: ${fm(c.off)} off ${fm(c.min)}+`;return`${c.pct}% OFF ${c.cat} items`}
+/* ============ CUSTOMER FLOW ============ */
+function nextCustomer(){const c=G.queue.shift();G.cur=c;G.lines=[];G.sel=-1;G.orderDisc=0;G.phase='scan';G.bobAsked=false;G.seniorApplied=false;G.seniorAmt=0;G.custStart=Date.now();if(c&&c.oos&&!c.ret&&!c.returning){setTimeout(()=>{if(G.cur===c&&G.phase==='scan'){say(pick([`Y'all are out of ${c.oos.name} again. Shelf's empty.`,`Couldn't find any ${c.oos.name} — is there more in the back?`]));toast(`📭 Shelf empty: ${c.oos.name} (${(totalQty(c.oos)?'more in back':'out of stock')})`,'bad')}},1800)}
+ const f=$('#face');f.textContent=c.face;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');
+ $('#paper').classList.remove('show');
+ if(c.returning){say("I'm back! Found my wallet in the car. Can you pull up my stuff? (Resume)");G.belt=[]}
+ else if(c.ret){say(pick(c.p.g));G.belt=[];G.phase='return';setTimeout(()=>G.cur===c&&returnDesk(),900)}
+ else{say(pick(c.p.g));G.belt=c.items.slice();if(c.toddler)setTimeout(()=>{if(G.cur===c&&!G.modalOpen)toddlerGrab()},R(3000,7000))}
+ if(c.wantSenior)setTimeout(()=>G.cur===c&&say("It's Tuesday — do I get my senior discount, hon?"),2500);
+ showReplies();renderAll()}
+function showReplies(){const r=$('#replies');r.innerHTML='';if(!G.cur||G.cur.replied)return;
+ const opts=[['p',pick(REPLIES.p)],['n',pick(REPLIES.n)],['s',pick(REPLIES.s)]];
+ if(G.cur.p.chat)opts[0][1]=pick(["Oh no way! Tell me more 😄","You always have the best stories!"]);
+ if(G.cur.p.id==='weather')opts[0][1]=pick(["Stay dry out there! ☔","Milk and bread are aisle 3 😉"]);
+ for(const [k,t] of opts){const b=document.createElement('button');b.className=k;b.textContent=t;b.onclick=()=>reply(k);r.appendChild(b)}}
+function reply(k){const c=G.cur;if(!c||c.replied)return;c.replied=true;$('#replies').innerHTML='';
+ if(k==='p'){c.sat+=c.p.chat?15:8;c.pat=Math.min(100,c.pat+(c.p.chat?20:8));c.polite++;SV.stats.polite++;say(pick(["Aw, you're a sweetheart.","Thank you, honey!","Love this place."]))}
+ if(k==='n')say(pick(["Mm.","Okay.","Sure."]));
+ if(k==='s'){c.sat-=20;c.rude++;G.st.rude++;SV.stats.snippy++;$('#face').classList.add('mad');setTimeout(()=>$('#face').classList.remove('mad'),400);say(pick(["Wow. Okay.","I'm telling your manager.","Somebody woke up on the wrong side."]))}
+ Audio.click();checkAch()}
+function walkOut(){say("Forget it, I'm going to the other store! 😤");Audio.buzz();G.st.lost++;G.st.mistakes++;SV.rep=clamp(SV.rep-.2,0,5);G.st.sat.push(0);toast('😤 Customer walked out!','bad');finishCustomer(true)}
+function finishCustomer(left){G.phase='done';G.belt=[];renderBelt();$('#basket').classList.add('hidden');$('#replies').innerHTML='';setTimeout(()=>{G.cur=null;G.lines=[];G.sel=-1;G.orderDisc=0;G.phase='idle';$('#face').textContent='🙂';say(G.queue.length?'Next in line, please!':'Register is open!','');renderAll()},(left?900:1300)/(G.fast||1))}
+/* ============ SCANNING ============ */
+function scanItem(uid,el){if(!G.cur||G.phase!=='scan'||G.modalOpen||G.paused)return;const x=G.belt.find(b=>b.uid===uid);if(!x)return;
+ if(G.jam){Audio.buzz();toast('🔧 Scanner jammed! Tap "Clean Scanner"','bad');return}
+ if(G.tapeOut){Audio.buzz();toast('📜 Out of receipt tape — "Change Roll" first','bad');return}
+ const it=x.it;
+ const done=(price,qty,extra={})=>{parent.postMessage({sim:'hardware',type:'scan'},'*');G.belt=G.belt.filter(b=>b.uid!==uid);addLine(Object.assign({itemId:it.id,name:it.name,price,qty,tax:it.tax,ebt:it.ebt,inst:x},extra));recalcCoupons();Audio.beep();if(it.md)toast(`🏷 Clearance ${it.md}% off: ${it.name}`,'good');if(el&&el.isConnected){const r=el.getBoundingClientRect();floatTxt(fm(price*qty),r.left+10,r.top)}renderAll()};
+ if(it.age)return idCheck(x,()=>done(it.price,1));
+ if(it.plu)return pluFlow(x,done);
+ if(x.damaged){Audio.buzz();say("Oh, the barcode's all scratched up.");return keypad('⌨️ Manual Price Entry',`Barcode unreadable. The shelf tag for <b>${it.emo} ${it.name}</b> reads <b style="color:var(--y)">${fm(it.price)}</b>${x.qty>1?' each':''}. Key it in:`,v=>{if(!v)return;if(v!==it.price){G.st.mistakes++;toast(`Keyed ${fm(v)} — should be ${fm(it.price)}`,'bad');Audio.buzz()}else G.st.good++;qtyThen(x,q=>done(v,q))},{money:true})}
+ const finish=price=>{qtyThen(x,q=>{if(x.clear)clearance(x,(apply)=>done(price,q,apply?{disc:Math.round(price*q*.5),clr:true}:{}));else done(price,q)})};
+ if(x.dispute)return priceDispute(x,finish);
+ finish(it.price)}
+function qtyThen(x,cb){if(!x.it.multi||x.qty<2)return cb(1);say(`I've got ${x.qty} of those, they're all the same.`);keypad('🔢 Quantity',`Customer has <b>${x.qty}× ${x.it.name}</b>. Enter quantity:`,v=>{v=+v||1;if(v!==x.qty){G.st.mistakes++;toast(`Rang ${v}, customer had ${x.qty}`,'bad');Audio.buzz()}else G.st.good++;cb(v)},{noCancel:true})}
+function clearance(x,cb){const fake=x.fakeClear;modal(`<h2>🏷️ Clearance Sticker</h2><p>${x.it.emo} <b>${x.it.name}</b> has an orange sticker:</p><div style="font-size:24px;background:#ff8c00;color:#000;display:inline-block;padding:8px 14px;border-radius:8px;transform:rotate(-4deg);font-weight:900;${fake?'font-family:cursive;font-weight:400':''}">${fake?'50% off!!! ✍️':'CLEARANCE ▸ 50% OFF'}</div><p class="sub">Real stickers are printed with a barcode. Hand-written ones are not real.</p><div class="row"><button class="grn" id="cy">Apply 50%</button><button class="red" id="cn">Not a real sticker</button></div>`,()=>{
+ $('#cy').onclick=()=>{closeModal();if(fake){G.st.mistakes++;toast('That sticker was hand-made!','bad')}else G.st.good++;cb(true)};
+ $('#cn').onclick=()=>{closeModal();if(!fake){G.st.mistakes++;G.cur.sat-=12;toast('That was a real clearance sticker 😬 (applied anyway)','bad');cb(true)}else{G.st.good++;say("...Worth a shot.");cb(false)}}})}
+function addLine(l){l.disc=l.disc||0;l.baseDisc=l.disc;G.lines.push(l);G.sel=G.lines.length-1}
+function pluFlow(x,done){const it=x.it;const sheet=SV.ups.plu||SV.day<=3;
+ keypad('🍌 PLU Lookup',`No barcode! <b>${it.emo} ${it.name}</b>${it.weighted?` on the scale: <b>${x.lbs.toFixed(2)} lb</b>`:''}. Enter the 4-digit PLU code.${sheet?'<br><small>'+PLU_LIST.map(p=>`${p.emo}${p.plu}`).join(' · ')+'</small>':'<br><small>No cheat sheet yet — close this and tap PLU Lookup to browse codes.</small>'}`,v=>{
+  const hit=PLU_LIST.find(p=>p.plu===v);if(!hit){Audio.buzz();toast('Unknown PLU','bad');return}
+  if(hit!==it){G.st.mistakes++;toast(`Rang ${hit.name} instead of ${it.name}!`,'bad')}else{G.st.good++;SV.stats.plus++}
+  const price=hit.weighted?Math.round(hit.price*x.lbs):hit.price;
+  done(price,1,{name:hit.name+(hit.weighted?` ${x.lbs.toFixed(2)}lb@${fm(hit.price)}`:''),itemId:hit.id,tax:hit.tax,ebt:hit.ebt})})}
+function priceDispute(x,finish){const d=x.dispute;say(`Wait! The sign said ${fm(d.sign)} for the ${x.it.name}!`);
+ modal(`<h2>💬 "The sign said ${fm(d.sign)}!"</h2><p>${x.it.emo} ${x.it.name} rings up at <b>${fm(x.it.price)}</b>. Customer insists the shelf sign said <b>${fm(d.sign)}</b>.</p><div class="row"><button class="blu" id="pc">📞 Price check</button><button class="alt" id="pg">Just give it to them</button><button class="red" id="pr">Ring regular price</button></div>`,()=>{
+  $('#pc').onclick=()=>{closeModal();SV.stats.priceChecks++;Audio.ding();toast('📣 "Price check, register 2!"');managerWait('Price check…',3.5,()=>{
+   x.dispute=null;if(d.right){toast(`✅ Sign was right: ${fm(d.sign)}. Override applied.`,'good');say("See? Told ya.");G.st.good++;finish(d.sign)}else{toast(`❌ Sign was for a different size. Price is ${fm(x.it.price)}.`);say("Huh. My mistake.");G.cur.sat+=3;G.st.good++;finish(x.it.price)}checkAch()})};
+  $('#pg').onclick=()=>{closeModal();x.dispute=null;if(!d.right){G.st.mistakes++;toast('Gave away margin on a wrong sign 💸','bad')}G.cur.sat+=8;finish(d.sign)};
+  $('#pr').onclick=()=>{closeModal();x.dispute=null;G.cur.sat-=d.right?25:5;if(d.right){G.st.mistakes++;toast('The sign WAS right… customer is fuming','bad')}finish(x.it.price)}})}
+function ageOn(dob,now){let a=now.getFullYear()-dob.getFullYear();if(now.getMonth()<dob.getMonth()||(now.getMonth()===dob.getMonth()&&now.getDate()<dob.getDate()))a--;return a}
+function idCheck(x,ok){const c=G.cur;if(!c.idc){const now=G.date;const dob=new Date(now);dob.setFullYear(now.getFullYear()-R(25,60));const exp=new Date(now);exp.setFullYear(now.getFullYear()+2);c.idc={dob,exp,name:'Pat L.'}}
+ if(c.idChecked===true)return ok();
+ const {dob,exp}=c.idc,now=G.date;const age=ageOn(dob,now);const need=x.it.age;const legal=age>=need&&exp>=now;
+ const fd=d=>`${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}/${d.getFullYear()}`;
+ say("Here's my ID.");
+ modal(`<h2>🪪 Age-Restricted Item (${need}+)</h2><p>${x.it.emo} <b>${x.it.name}</b>. Today is <b>${fd(now)}</b>.</p>
+ <div class="idcard"><div class="ph">${c.face}</div><div><b>GARDEN STATE (novelty ID)</b><br>Name: ${c.idc.name}<br>DOB: <b>${fd(dob)}</b><br>EXP: <b>${fd(exp)}</b><br><small>Must be born on or before ${fd(new Date(now.getFullYear()-need,now.getMonth(),now.getDate()))} and ID not expired</small></div></div>
+ <div class="row"><button class="grn" id="ia">✅ Approve sale</button><button class="red" id="ir">🚫 Refuse politely</button></div>`,()=>{
+  $('#ia').onclick=()=>{closeModal();if(legal){c.idChecked=true;SV.stats.ids++;G.st.good++;ok()}else{G.st.mistakes+=3;SV.rep=clamp(SV.rep-.4,0,5);Audio.buzz();toast(`🚨 Illegal sale! ${exp<now?'ID was expired':'Customer is only '+age}`,'bad');ok()}checkAch()};
+  $('#ir').onclick=()=>{closeModal();G.belt=G.belt.filter(b=>b!==x);if(!legal){SV.stats.refusals++;SV.stats.ids++;G.st.good++;say("Ugh, fine. Just the rest then.");toast('👍 Correct refusal','good')}else{G.st.mistakes++;c.sat-=30;say("I'm "+age+"! Seriously?!");toast(`They were ${age} with a valid ID`,'bad')}renderAll();checkAch()}})}
+function toddlerGrab(){if(!G.cur||G.phase!=='scan')return;const candy=byName('Candy Bar');say("MOMMY I WANT THIS ONE!! 🍫",'Toddler');
+ modal(`<h2>🧒 Toddler grabbed a candy bar!</h2><p>A tiny hand just slapped a 🍫 Candy Bar onto the belt. The parent looks exhausted.</p><div class="row"><button class="grn" id="ta">Ask the parent kindly</button><button class="alt" id="tb">Ring it up silently</button><button class="red" id="tc">Snatch it back</button></div>`,()=>{
+  $('#ta').onclick=()=>{closeModal();SV.stats.toddler++;G.cur.sat+=10;if(chance(.5)){say("...Fine, just one. Thank you for asking 😩");G.belt.push(mkInst(candy,1))}else say("Not today, buddy. Thanks for checking!");renderAll();checkAch()};
+  $('#tb').onclick=()=>{closeModal();SV.stats.toddler++;G.belt.push(mkInst(candy,1));if(chance(.5)){G.cur.sat-=10;say("Wait, I didn't want that!")}renderAll();checkAch()};
+  $('#tc').onclick=()=>{closeModal();G.cur.sat-=20;say("WAAAAAH 😭");Audio.buzz();renderAll()}})}
+/* ============ REGISTER KEYS ============ */
+function voidItem(){if(!G.cur||G.sel<0||!G.lines[G.sel]||G.lines[G.sel].void)return toast('Tap a receipt line first');const l=G.lines[G.sel];
+ if(l.coupon){G.lines.splice(G.sel,1);G.sel=-1}else{l.void=true;if(l.inst&&G.phase==='scan')G.belt.push(l.inst)}
+ Audio.click();toast(`Voided ${l.name}`);recalcCoupons();renderAll()}
+function voidTxn(){if(!G.cur)return;managerWait('Void transaction — manager approval',2.5,()=>{const c=G.cur;if(!c)return;
+ if(c.noWalletHit){say("So sorry about that! Maybe next time.");G.st.good++;G.st.sat.push(50);finishCustomer(true)}
+ else{c.sat-=25;G.st.mistakes++;say("Wait... you canceled everything?!");G.lines=[];G.belt=c.items.filter(x=>!(x.it.age&&c.idChecked===false));G.phase='scan';recalcCoupons();renderAll()}})}
+function suspend(){if(!G.cur||!G.lines.length)return toast('Nothing to suspend');const c=G.cur;
+ G.susp.push({lines:G.lines,cust:c});SV.stats.suspends++;toast('⏸ Transaction suspended (ticket #'+(100+G.susp.length)+')');
+ if(c.noWalletHit){G.st.good++;say("Thank you! I'll be right back with my wallet!");c.returning=true;c.pay=chance(.5)?'card':'cash';c.pat=100;c.noWalletHit=false;c.replied=true;c.coupons=[];setTimeout(()=>{if(G.running)G.queue.unshift(c)},R(12000,22000)/(G.fast||1))}
+ else{c.sat-=15;G.st.mistakes++;say("Uh... why'd you stop? Forget it.");G.st.sat.push(c.sat)}
+ finishCustomer(true);checkAch()}
+function resume(){const c=G.cur;const i=G.susp.findIndex(s=>s.cust===c);if(!c||i<0)return toast(G.susp.length?'This customer has no suspended ticket':'No suspended transactions','bad');
+ G.lines=G.susp[i].lines;G.susp.splice(i,1);G.phase='scan';Audio.good();toast('▶ Ticket recalled','good');say("Perfect, that's all of it!");recalcCoupons();renderAll()}
+function override(){if(!G.cur||G.sel<0||!G.lines[G.sel]||G.lines[G.sel].coupon||G.lines[G.sel].void)return toast('Tap an item line to override');const l=G.lines[G.sel];
+ managerWait('Manager key for price override',2,()=>keypad('🔑 Price Override',`New unit price for <b>${esc(l.name)}</b> (now ${fm(l.price)}):`,v=>{if(v>0){l.price=v;l.override=true;toast('Price overridden');recalcCoupons();renderAll()}},{money:true}))}
+function bottomOfBasket(){if(!G.cur||G.phase!=='scan')return;if(G.bobAsked)return toast('Already checked the cart');G.bobAsked=true;Audio.click();
+ if(G.cur.hidden){const h=G.cur.hidden;G.cur.hidden=null;G.belt.push(h);SV.stats.thieves++;G.st.good++;say(G.cur.thief?"Oh! ...How'd that get there. Heh.":"Oh thank you, I totally forgot that was under there!");if(!G.cur.thief)G.cur.sat+=8;toast('👀 Found an item on the bottom of the cart!','good')}
+ else{say("Nope, nothing under there.");G.cur.sat-=2}renderAll();checkAch()}
+function callManager(){const c=G.cur;if(!c){return managerWait('Just checking in',1.5,()=>toast('Rhonda: "Looking good out here!"'))}
+ managerWait('Calling the manager',2.5,()=>{if(G.cur!==c)return;
+  if(c.thief&&c.hidden){SV.stats.thieves++;G.st.good++;G.st.bonus+=300;toast('👔 Rhonda: "I think you forgot something under there." +$3','good');G.belt.push(c.hidden);c.hidden=null;say("...Fine. Ring it up.");renderAll()}
+  else if(c.thief)toast('Rhonda: "Keep an eye on that one."');
+  else{c.sat-=10;toast('Rhonda: "What did you call me over for?"','bad');G.st.mistakes++}checkAch()})}
+function pluBrowse(){modal(`<h2>🍌 PLU Code Book</h2><p>${PLU_LIST.map(p=>`${p.emo} ${p.name}: <b>${p.plu}</b> — ${fm(p.price)}${p.weighted?'/lb':' ea'}`).join('<br>')}</p><div class="row"><button class="grn" id="pb">Close</button></div>`,()=>$('#pb').onclick=closeModal)}
+function seniorDisc(){if(!G.cur||G.phase!=='scan')return;if(!G.senior)return toast('Senior discount is only on Tuesdays','bad');if(G.seniorApplied)return;G.seniorApplied=true;
+ if(G.cur.wantSenior){SV.stats.senior++;G.cur.sat+=10;toast('👵 Senior 10% applied','good');say("Bless you, sweetie.")}else{G.st.mistakes++;toast("They aren't a senior! Discount given away",'bad')}
+ recalcCoupons();renderAll();checkAch()}
+/* coupon engine: recompute all discounts from scratch */
+function recalcCoupons(){G.orderDisc=0;for(const l of G.lines)if(!l.coupon)l.disc=l.baseDisc||0;
+ for(const l of G.lines){if(!l.coupon)continue;const c=l.coupon;const v=couponValid(c,G.lines,-1e9);l.shown=0;if(!v.ok)continue;
+  if(c.kind==='mfr'){const val=Math.min(c.off,v.line.price*v.line.qty-v.line.disc);v.line.disc+=val;l.shown=val}
+  else if(c.kind==='bogo'){const val=Math.min(v.line.price,v.line.price*v.line.qty-v.line.disc);v.line.disc+=val;l.shown=val}
+  else if(c.kind==='pct'){let tot=0;G.lines.filter(x=>!x.void&&!x.coupon&&CAT[x.itemId]&&CAT[x.itemId].cat===c.cat).forEach(x=>{const d=Math.round((x.price*x.qty-x.disc)*c.pct/100);x.disc+=d;tot+=d});l.shown=tot}
+  else if(c.kind==='store'){G.orderDisc+=c.off;l.shown=c.off}}
+ G.seniorAmt=0;if(G.seniorApplied){G.lines.filter(x=>!x.void&&!x.coupon).forEach(x=>{const d=Math.round((x.price*x.qty-x.disc)*.1);x.disc+=d;G.seniorAmt+=d})}}
+function totals(){return calc(G.lines.filter(l=>!l.coupon),{orderDisc:G.orderDisc})}
+/* ============ TOTAL / COUPONS / PAYMENT ============ */
+function pressTotal(){if(!G.cur||G.phase!=='scan'||G.modalOpen)return;
+ if(!G.lines.filter(l=>!l.void&&!l.coupon).length)return toast('Ring something up first');
+ if(G.belt.length){G.cur.sat-=15;G.st.mistakes++;toast(`⚠️ You left ${G.belt.length} item(s) on the belt!`,'bad');say("Hey, you missed some of my stuff!");return}
+ if(G.cur.hidden){G.st.shrink+=G.cur.hidden.it.price;if(!G.cur.thief)G.cur.sat-=5;toast('🕵️ Something left the store unpaid under that cart…','bad');G.cur.hidden=null}
+ if(G.cur.wantSenior&&!G.seniorApplied){G.cur.sat-=10;say("You forgot my senior discount... oh well.")}
+ G.phase='coupons';renderAll();couponPhase(0)}
+function couponPhase(i){const c=G.cur;if(i>=c.coupons.length)return paymentPhase();
+ const cp=c.coupons[i];say(i==0?"Oh wait, I have coupons!":"And this one…");const v=couponValid(cp,G.lines,SV.day);
+ modal(`<h2>✂️ Coupon ${i+1}/${c.coupons.length}</h2><div style="background:#fff;color:#000;border:3px dashed #000;border-radius:10px;padding:12px;font-family:monospace"><b style="font-size:17px">${couponText(cp)}</b><br>VALID THRU: Day ${cp.exp}<br><span style="letter-spacing:2px">||| |||| | ||| ||</span></div><p>Today is <b>Day ${SV.day}</b>. Check the date, that the item is on the receipt (BOGO needs 2), and any minimum.</p><div class="row"><button class="grn" id="ca">Accept</button><button class="red" id="cr">Reject</button></div>`,()=>{
+  $('#ca').onclick=()=>{closeModal();if(v.ok){G.lines.push({coupon:cp,name:'CPN '+couponText(cp),price:0,qty:1,disc:0});recalcCoupons();SV.stats.coupons++;G.st.good++;Audio.beep()}else{G.st.mistakes++;toast(`Bad coupon (${v.why}) — store eats the loss`,'bad');G.st.shrink+=cp.off||100;Audio.buzz()}renderAll();couponPhase(i+1)};
+  $('#cr').onclick=()=>{closeModal();if(!v.ok){SV.stats.badCoupons++;G.st.good++;toast(`Correct — ${v.why}`,'good');say("Ugh, fine.")}else{G.st.mistakes++;c.sat-=12;toast('That coupon was valid!','bad');say("That's a good coupon!")}renderAll();couponPhase(i+1)};checkAch()})}
+function paymentPhase(){const fq=new Map();G.lines.forEach(l=>{if(!l.void&&!l.coupon&&l.inst&&l.inst.it.sku)fq.set(l.inst.it.sku,(fq.get(l.inst.it.sku)||0)+(l.qty||1))});const short=Array.from(fq).find(e=>!parent.STORE3D||!parent.STORE3D.freightAvailable||parent.STORE3D.freightAvailable(e[0])<e[1]);if(short){const it=CAT.find(x=>x.sku===short[0]);toast('Not enough '+(it?it.name:'managed merchandise')+' on the shelf. Void the unavailable item before payment.','bad');G.phase='scan';renderAll();return}G.phase='pay';const c=G.cur,T=totals();parent.postMessage({sim:'hardware',type:'payment',detail:{status:'pending',method:c.pay}},'*');renderAll();
+ if(c.pay==='nowallet'){c.noWalletHit=true;c.pay=pick(['cash','card']);say("Oh no... I left my wallet in the car!");
+  return modal(`<h2>😳 Forgot wallet!</h2><p>The customer can't pay ${fm(T.total)} right now.</p><p><b>Suspend</b> the transaction so they can come back and you <b>Resume</b> it, or <b>Void Txn</b> (manager approval) if they're giving up.</p><div class="row"><button class="blu" id="nw1">⏸ Suspend</button><button class="alt" id="nw2">Void Txn</button></div>`,()=>{$('#nw1').onclick=()=>{closeModal();suspend()};$('#nw2').onclick=()=>{closeModal();voidTxn()}})}
+ if(c.pay==='check'){say("Here, I'll write you a check.");return modal(`<h2>✍️ Customer offers a personal check</h2><p>Store policy: <b>no checks accepted.</b></p><div class="row"><button class="grn" id="k1">Politely decline</button><button class="red" id="k2">Accept the check</button></div>`,()=>{
+  $('#k1').onclick=()=>{closeModal();SV.stats.checks++;G.st.good++;say("Oh! No problem, I'll use cash.");c.pay='cash';checkAch();paymentPhase()};
+  $('#k2').onclick=()=>{closeModal();G.st.mistakes+=2;G.st.shrink+=T.total;toast('Policy violation! That check is going to bounce.','bad');completeSale('check')}})}
+ if(c.pay==='card')return cardPay(T.total,'card');
+ if(c.pay==='mobile')return mobilePay(T.total);
+ if(c.pay==='gift')return giftPay(T.total);
+ if(c.pay==='benefit')return benefitPay(T);
+ return cashPay(T.total,c.pay)}
+function tenderFor(total,mode){const den={};const fill=amt=>{let r=amt;for(const d of DEN){const n=Math.floor(r/d);if(n){den[d]=n;r-=n*d}}};
+ if(mode==='exact'){fill(total);return{amt:total,den}}
+ if(mode==='pennies'){const p=total%100,d=Math.floor(total/100);if(d)den[100]=d;if(p)den[1]=p;return{amt:total,den,pennies:true}}
+ const opts=[Math.ceil(total/100)*100,Math.ceil(total/500)*500,Math.ceil(total/1000)*1000,Math.ceil(total/2000)*2000].filter(v=>v>=total);let amt=pick(opts);
+ if(chance(.15)&&total%100>0){amt=Math.floor(total/100)*100+100+(total%5);} // "let me give you the pennies"
+ fill(amt);return{amt,den}}
+function cashPay(total,mode){const t=tenderFor(total,mode);G.lastTender=t;const desc=Object.entries(t.den).sort((a,b)=>b[0]-a[0]).map(([d,n])=>`${n}× ${DEN_N[d]}`).join(', ');
+ say(t.pennies?`Here's ${fm(t.amt)}… it's mostly pennies, hope that's okay!`:mode==='exact'?`Exact change, dear: ${fm(t.amt)}.`:`Here you go.`);
+ const go=()=>keypad('💵 Cash Tendered',`Total <b>${fm(total)}</b>. Customer hands you: <b>${desc}</b>. Key in the amount tendered:`,v=>{
+   if(v<total){Audio.buzz();toast('Tendered is less than the total!','bad');return go()}
+   if(v!==t.amt){G.st.mistakes++;toast(`Keyed ${fm(v)}, but they handed you ${fm(t.amt)}`,'bad')}
+   for(const d in t.den)G.drawer[d]+=t.den[d];parent.postMessage({sim:'hardware',type:'drawer',detail:{open:true}},'*');G.expectedCash+=total;Audio.ching();
+   const dueShown=v-total,trueDue=t.amt-total;
+   if(trueDue===0&&dueShown===0){SV.stats.perfectChange++;toast('Exact change! 👌','good');return completeSale('cash',{tendered:t.amt,change:0})}
+   changeMaker(dueShown,trueDue,given=>completeSale('cash',{tendered:t.amt,change:given}))},{money:true,noCancel:true});
+ if(t.pennies){SV.stats.pennies++;modal(`<h2>🟤 The Pickle Jar</h2><p>The customer slides over a mountain of coins (${fm(t.amt)}). Tap the pile to count it out!</p><div style="font-size:42px;text-align:center;cursor:pointer;user-select:none" id="pp">🟤🟤🟤🟤<br>🟤🟤🟤</div><div class="bar"><b id="ppb"></b></div><p id="ppt" class="sub">0 / 6 taps</p>`,()=>{let n=0;$('#pp').onclick=()=>{n++;Audio.tone(1200+n*80,.05,'triangle',.4);$('#ppb').style.width=(n/6*100)+'%';$('#ppt').textContent=n+' / 6 taps';if(n>=6){closeModal();go()}}})}else go()}
+function changeMaker(dueShown,trueDue,cb,title){parent.postMessage({sim:'hardware',type:'drawer',detail:{open:true}},'*');const give={};let sum=0;
+ const g=SV.ups.tray?makeChangeGreedy(dueShown,G.drawer):null;const hint=g?'💡 '+Object.entries(g).sort((a,b)=>b[0]-a[0]).map(([d,n])=>`${n}×${DEN_N[d]}`).join(' + '):'';
+ const draw=()=>{$('#cmv').textContent=fm(sum);$('#cml').textContent=Object.entries(give).filter(e=>e[1]).sort((a,b)=>b[0]-a[0]).map(([d,n])=>`${n}×${DEN_N[d]}`).join(' ')||'—';DEN.forEach(d=>{const el=$('#den'+d);if(el)el.querySelector('small').textContent=`${G.drawer[d]-(give[d]||0)} left`})};
+ modal(`<h2>🗃️ ${title||'Make Change'}</h2><p>Register says ${title?'refund':'change due'}: <b style="color:var(--y);font-size:20px">${fm(dueShown)}</b></p><div class="grid2"><div class="kpd" id="cmv">$0.00</div><div class="sub" id="cml" style="align-self:center"></div></div>${hint?`<p class="sub">${hint}</p>`:''}
+ <div class="drawer">${DEN.map(d=>`<div class="den ${d>=100?'bill':'coin'} ${d==1?'p':''}" id="den${d}" data-d="${d}">${DEN_N[d]}<small></small></div>`).join('')}</div>
+ <div class="row"><button class="alt" id="cmu">↩ Clear</button><button class="grn" id="cmok">Hand it over</button></div>`,m=>{
+  m.querySelectorAll('.den').forEach(el=>el.onclick=()=>{const d=+el.dataset.d;if((give[d]||0)>=G.drawer[d]){Audio.buzz();return toast('Out of '+DEN_N[d],'bad')}give[d]=(give[d]||0)+1;sum+=d;Audio.tone(d>=100?500:1500,.04,'triangle',.4);draw()});
+  $('#cmu').onclick=()=>{for(const k in give)delete give[k];sum=0;draw()};
+  $('#cmok').onclick=()=>{closeModal();for(const d in give)G.drawer[d]-=give[d];parent.postMessage({sim:'hardware',type:'drawer',detail:{open:false}},'*');
+   if(sum===trueDue){SV.stats.perfectChange++;G.st.good++;toast(`Perfect ${fm(sum)} ✔`,'good')}
+   else{G.st.mistakes++;if(sum<trueDue)G.cur.sat-=20;toast(`Gave ${fm(sum)}, should be ${fm(trueDue)} (${sum<trueDue?'short-changed!':'too much'})`,'bad');Audio.buzz()}
+   cb(sum)};draw()})}
+function cardPay(total,label){const c=G.cur;parent.postMessage({sim:'hardware',type:'payment',detail:{status:'pending',method:label||'card'}},'*');say(pick(["Card, please.","Debit.","Credit's fine."]));
+ const willDecline=!c.declinedOnce&&chance((c.p.decline||0.08)*G.D.decline);
+ modal(`<h2>💳 Card Payment ${fm(total)}</h2><div style="font-size:50px;text-align:center" id="cpIcon">💳➡️📟</div><p id="cpMsg">Ask the customer to insert their chip.</p><div class="bar"><b id="cpb"></b></div><div class="row" id="cpRow"><button class="grn" id="cpGo">Insert chip</button></div>`,()=>{
+  $('#cpGo').onclick=()=>{$('#cpGo').disabled=true;$('#cpMsg').textContent='Customer entering PIN…';let dots=0;const iv=setInterval(()=>{if(!$('#cpMsg')){clearInterval(iv);return}dots++;$('#cpMsg').textContent='PIN: '+'●'.repeat(dots);Audio.tone(900,.04,'square',.3);$('#cpb').style.width=(dots*25)+'%';if(dots>=4){clearInterval(iv);setTimeout(()=>{
+   if(willDecline){c.declinedOnce=true;SV.stats.declines++;parent.postMessage({sim:'hardware',type:'payment',detail:{status:'declined',method:label||'card'}},'*');Audio.buzz();$('#cpIcon').textContent='❌';$('#cpMsg').innerHTML='<b style="color:var(--r)">DECLINED</b> — insufficient funds.';say("That can't be right... ugh.");
+    $('#cpRow').innerHTML=`<button class="grn" id="cpA">"No worries — another card?"</button><button class="red" id="cpB">"Declined. Next!"</button>`;
+    $('#cpA').onclick=()=>{closeModal();G.st.good++;c.sat+=5;say("Here, try this one.");cardPay(total,label)};
+    $('#cpB').onclick=()=>{closeModal();c.sat-=25;G.st.mistakes++;say("Wow. Fine, I'll dig up cash.");cashPay(total,'cash')};checkAch()}
+   else{Audio.ching();$('#cpIcon').textContent='✅';$('#cpMsg').textContent='APPROVED';setTimeout(()=>{closeModal();completeSale(label)},600/(G.fast||1))}},500/(G.fast||1))}},380/(G.fast||1))}})}
+function mobilePay(total){say("Just tapping my phone.");modal(`<h2>📱 Mobile Pay ${fm(total)}</h2><div style="font-size:54px;text-align:center" id="mpI">📱 〰️ 📟</div><p>Hold the reader out so they can tap.</p><div class="row"><button class="grn" id="mp">Tap to Pay</button></div>`,()=>{$('#mp').onclick=()=>{Audio.tone(1500,.1,'sine',.5);Audio.tone(2000,.15,'sine',.5,.12);$('#mpI').textContent='✅';setTimeout(()=>{closeModal();completeSale('mobile')},500/(G.fast||1))}})}
+function giftPay(total){const c=G.cur;if(c.giftBal==null)c.giftBal=chance(.5)?total+R(0,1500):Math.max(100,Math.floor(total*Math.random()*0.8));const bal=c.giftBal;const used=Math.min(bal,total),rem=total-used;
+ say("Here's the gift card!");modal(`<h2>🎁 Gift Card</h2><p>Swipe to check the balance against ${fm(total)}.</p><div class="kpd" id="gb">$?.??</div><div class="row"><button class="grn" id="gs">Swipe gift card</button></div><div id="gr"></div>`,()=>{
+  $('#gs').onclick=()=>{$('#gs').disabled=true;Audio.beep();$('#gb').textContent='Balance '+fm(bal);
+   if(rem<=0){$('#gr').innerHTML=`<p>Covers it all! Card will have ${fm(bal-total)} left.</p><div class="row"><button class="grn" id="gd">Complete</button></div>`;$('#gd').onclick=()=>{closeModal();completeSale('gift')}}
+   else{$('#gr').innerHTML=`<p>Card covers ${fm(used)}. Remaining <b>${fm(rem)}</b> must be paid another way.</p><div class="row"><button class="grn" id="gc">Apply card, collect rest</button><button class="red" id="gx">Charge full amount to card</button></div>`;
+    $('#gc').onclick=()=>{closeModal();G.st.good++;say("Oh, I'll pay the rest with cash.");cashPay(rem,'cash')};$('#gx').onclick=()=>{closeModal();G.st.mistakes++;Audio.buzz();toast('Card only has '+fm(bal)+'! Declined.','bad');giftPay(total)}}}})}
+function benefitPay(T){const elig=T.ebtEligible,rest=T.total-elig;say("Benefit card for the food, please!");
+ modal(`<h2>🥫 Benefit Card (food-eligible only)</h2><p>Order total <b>${fm(T.total)}</b>. Food-eligible items (marked F) total <b>${fm(elig)}</b>.</p><p>How much do you run on the benefit card?</p><div class="row"><button class="grn" id="b1">Eligible only (${fm(elig)})</button><button class="red" id="b2">Full total (${fm(T.total)})</button></div>`,()=>{
+  $('#b1').onclick=()=>{closeModal();SV.stats.benefit++;G.st.good++;Audio.beep();toast(`Benefit card: ${fm(elig)} approved`,'good');if(rest>0){say(`Rest on my debit card, ${fm(rest)}.`);cardPay(rest,'benefit+card')}else completeSale('benefit');checkAch()};
+  $('#b2').onclick=()=>{closeModal();G.st.mistakes++;Audio.buzz();toast('❌ Benefit card declined: non-eligible items included','bad');benefitPay(T)}})}
+function completeSale(method,cash){const c=G.cur;if(!c||c.saleCompleted)return;const catalog=parent.STORE3D&&parent.STORE3D.freightCatalog?parent.STORE3D.freightCatalog():[{sku:'0109-0601'}];const managed=new Set(catalog.map(p=>p.sku));const freightQty=new Map();G.lines.forEach(l=>{if(!l.void&&!l.coupon&&l.inst&&managed.has(l.inst.it.sku))freightQty.set(l.inst.it.sku,(freightQty.get(l.inst.it.sku)||0)+(l.qty||1))});const freightLines=Array.from(freightQty,function(e){return {sku:e[0],qty:e[1]}});if(freightLines.length&&(!parent.STORE3D||!parent.STORE3D.freightSales||!parent.STORE3D.freightSales(freightLines,'register-'+String(c.id)))){toast('Inventory changed or could not be saved. Sale was not recorded.','bad');G.phase='scan';renderAll();return}c.saleCompleted=true;parent.postMessage({sim:'hardware',type:'payment',detail:{status:'approved',method:method||''}},'*');const T=totals();if(G.tape>0)G.tape--;if(G.tape<=0&&!G.tapeOut){G.tapeOut=true;toast('📜 Receipt tape is out! Change the roll.','bad')}
+ printReceipt(T,method,cash);try{for(const l of G.lines){if(l.void||l.coupon||l.itemId==null||(l.inst&&l.inst.it.sku&&managed.has(l.inst.it.sku)))continue;const q=l.lbs?1:(l.qty||1);const r=STORE.sell(l.itemId,q,{allowBack:true});if(r.short)G.st.invShort=(G.st.invShort||0)+r.short}saveStore();buildShelves()}catch(e){console.warn(e)}
+ const doneBag=()=>{c.sat+=c.pat>50?10:c.pat>25?0:-10;c.sat=clamp(c.sat,0,100);G.st.sat.push(c.sat);G.st.served++;SV.stats.served++;
+  let tip=0;if(c.sat>=75&&chance((c.p.tip||.25)+(c.polite?.15:0))){tip=pick([25,50,100,100,200]);if(SV.ups.tag)tip=Math.round(tip*1.25);G.st.tips+=tip;SV.stats.totalTips+=tip;toast(`🫙 Tip! ${fm(tip)}`,'good')}
+  if(c.mystery){if(c.rude===0&&c.polite>0&&c.sat>=70){G.st.bonus+=500;SV.stats.mystery++;toast('🎩 That was a MYSTERY SHOPPER! Perfect score: +$5','good');Audio.ding()}else toast('🎩 That was a mystery shopper… report filed. (Be polite!)','bad')}
+  say(c.sat>=75?pick(["Thanks hon, have a good one!","See ya tomorrow!","You're the best!"]):c.sat>=45?pick(["Thanks.","Bye."]):pick(["Finally.","Never again. (until tomorrow)"]));
+  SV.rep=clamp(SV.rep+(c.sat-55)/400,0,5);checkAch();save();finishCustomer(false)};
+ if(SV.ups.bagger)return doneBag();bagGame(doneBag)}
+function bagGame(cb){const n=G.lines.filter(l=>!l.void&&!l.coupon).reduce((a,l)=>a+Math.min(l.qty,3),0);const need=Math.max(1,Math.ceil(n/4));const pref=pick(['plastic','paper']);parent.postMessage({sim:'hardware',type:'bagging',detail:{active:true}},'*');
+ say(`${pref==='paper'?'Paper':'Plastic'}, please!`);
+ modal(`<h2>🛍️ Bagging</h2><p>${n} items. The customer said <b>"${pref==='paper'?'Paper':'Plastic'}, please!"</b> Bags are free. About 4 items per bag.</p><div class="row"><button class="alt" data-t="plastic">🛍 Plastic</button><button class="alt" data-t="paper">🟫 Paper</button></div><div class="row">${[1,2,3,4,5].map(i=>`<button class="alt" data-n="${i}">${i} bag${i>1?'s':''}</button>`).join('')}</div><div class="row"><button class="grn" id="bgo">Bag it</button></div>`,m=>{let t=null,k=null;
+  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{t=b.dataset.t;m.querySelectorAll('[data-t]').forEach(x=>x.className='alt');b.className='';Audio.click()});
+  m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{k=+b.dataset.n;m.querySelectorAll('[data-n]').forEach(x=>x.className='alt');b.className='';Audio.click()});
+  $('#bgo').onclick=()=>{closeModal();parent.postMessage({sim:'hardware',type:'bagging',detail:{active:false}},'*');let ok=true;if(t!==pref){G.cur.sat-=6;ok=false}if(k==null||Math.abs(k-need)>1){G.cur.sat-=6;ok=false}if(ok){G.cur.sat+=4;G.st.good++;Audio.good()}else toast(`Bagging so-so (wanted ${pref}, ~${need} bag${need>1?'s':''})`);cb()}})}
+function printReceipt(T,method,cash){const L=[],pad=(a,b)=>String(a).slice(0,23).padEnd(23)+String(b).padStart(9);
+ L.push('  LOOSE CHANGE DEPOT #23073');L.push('     Store 23073  •  REG '+lcdActiveRegister());L.push('  '+fmtD(G.date)+'   CASHIER: YOU');L.push('-'.repeat(32));
+ for(const l of G.lines){if(l.void){L.push(pad('VOID '+l.name,'0.00'));continue}if(l.coupon){L.push(pad(l.name,l.shown?'-'+(l.shown/100).toFixed(2):'0.00'));continue}
+  L.push(pad((l.qty>1?l.qty+'x ':'')+l.name,((l.price*l.qty)/100).toFixed(2)+(l.tax?' T':'  ')));if(l.inst&&l.inst.it&&l.inst.it.skuStatus==='managed')L.push(pad('  SKU '+l.inst.it.sku,''));if(l.clr)L.push(pad('  CLEARANCE 50%','-'+(l.baseDisc/100).toFixed(2)))}
+ if(G.seniorApplied)L.push(pad('SENIOR 10%','-'+(G.seniorAmt/100).toFixed(2)));
+ L.push('-'.repeat(32));L.push(pad('SUBTOTAL',(T.sub/100).toFixed(2)));L.push(pad('YOU SAVED','-'+(T.disc/100).toFixed(2)));L.push(pad('TAX 6.625%',(T.tax/100).toFixed(2)));L.push(pad('TOTAL',(T.total/100).toFixed(2)));
+ L.push(pad('PAID '+method.toUpperCase(),((cash?cash.tendered:T.total)/100).toFixed(2)));if(cash)L.push(pad('CHANGE',(cash.change/100).toFixed(2)));
+ L.push('');L.push(' THANK YOU FOR SHOPPING WITH US!');L.push('     ★ tell us how we did ★');
+ const p=$('#paper');p.textContent=L.join('\n');G.lastReceipt=L.join('\n');parent.postMessage({sim:'hardware',type:'receipt',detail:{text:G.lastReceipt}},'*');p.classList.remove('show');void p.offsetWidth;p.classList.add('show');p.scrollTop=0;
+ for(let i=0;i<8;i++)Audio.tone(220+((i%2)*40),.05,'sawtooth',.15,i*.06)}
+function returnDesk(){const c=G.cur,r=c.ret;
+ modal(`<h2>↩️ Return Request</h2><p>${c.face}: "I'd like to return this ${r.it.emo} <b>${r.it.name}</b>."</p>${r.hasReceipt?`<div style="background:var(--paper);color:#000;font-family:monospace;padding:8px;border-radius:6px">RECEIPT • purchased <b>${r.days} days ago</b><br>${r.it.name} ....... ${fm(r.it.price)}${r.it.tax?' T':''}</div>`:'<p><b>No receipt.</b></p>'}<p class="sub">Policy: cash refunds within 30 days <b>with a receipt</b> (price + tax). Otherwise, politely decline.</p><div class="row"><button class="grn" id="ra">Refund</button><button class="red" id="rd">Politely decline</button></div>`,()=>{
+  const okPol=r.hasReceipt&&r.days<=30;const amt=r.it.price+(r.it.tax?Math.round(r.it.price*TAX):0);
+  $('#ra').onclick=()=>{closeModal();if(!okPol){G.st.mistakes++;toast('That return broke policy','bad');G.st.shrink+=amt}else{G.st.good++;SV.stats.returns++}
+   say(`Refund of ${fm(amt)}, cash please.`);G.expectedCash-=amt;try{STORE.returnItem(r.it.id,1,okPol);saveStore()}catch(e){}changeMaker(amt,amt,()=>{c.sat+=10;finishReturn()},'Cash Refund')};
+  $('#rd').onclick=()=>{closeModal();if(okPol){G.st.mistakes++;c.sat-=30;toast('That return was valid!','bad');say("This is ridiculous.")}else{G.st.good++;c.sat-=5;say("Yeah... I figured.");toast('Correct: outside policy','good')}finishReturn()}})}
+function finishReturn(){const c=G.cur;c.sat=clamp(c.sat,0,100);G.st.sat.push(c.sat);G.st.served++;SV.stats.served++;checkAch();save();finishCustomer(false)}
+/* ============ RANDOM EVENTS ============ */
+function randomEvent(){let e=pick(['tape','jam','flicker','spill','announce','lost','manager','truck']);
+ if(e==='jam'&&SV.ups.scanner)e='announce';
+ if(e==='tape'){G.tape=Math.min(G.tape,R(0,2));if(G.tape===0){G.tapeOut=true;toast('📜 Receipt tape ran out!','bad')}else toast('📜 Receipt tape running low (pink stripe!)');return renderAll()}
+ if(e==='jam'){G.jam=true;Audio.buzz();toast('🔧 The scanner jammed! Tap "Clean Scanner"','bad');return renderAll()}
+ if(e==='flicker'){const f=$('#flicker');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');Audio.tone(60,1.2,'sawtooth',.3);toast('⚡ Power flicker! The lights buzz back on…');return}
+ if(e==='spill'){G.spill=true;G.spillT=0;$('#spill').classList.remove('hidden');toast('💦 Spill on aisle 4! Call "Cleanup"','bad');return renderAll()}
+ if(e==='announce')return trivia();
+ if(e==='lost')return lostChild();
+ if(e==='truck'){toast('🚚 The truck just unloaded — shoppers flooding in!','bad');for(let i=0;i<2;i++)if(G.queue.length<7)G.queue.push(genCustomer());return}
+ if(e==='manager'){const neat=!G.spill&&!G.jam&&!G.tapeOut&&G.queue.length<=3;if(neat){G.st.bonus+=200;SV.stats.mgrBonus++;toast('👔 Manager walk-by: "Neat register, nice work!" +$2','good');Audio.good()}else toast('👔 Manager walk-by: "Let\'s tidy up out here…"','bad');checkAch()}}
+const TRIVIA=[["What year was the first barcode scanned at a store checkout?",["1974","1990","1955"],0],["Modern US pennies are mostly made of…",["Zinc","Copper","Nickel"],0],["How many quarters are in $5?",["20","25","15"],0],["What does PLU stand for?",["Price Look-Up","Product List Unit","Pay Later Unit"],0],["New Jersey's nickname is the…",["Garden State","Empire State","Sunshine State"],0],["6.625% tax on $10.00 is…",["$0.66","$0.60","$0.75"],0],["Which coin has ridges on its edge?",["Dime","Nickel","Penny"],0],["How many pennies make a dollar?",["100","50","1000"],0]];
+function trivia(){const [q,a,ci]=pick(TRIVIA);const order=[0,1,2].sort(()=>Math.random()-.5);Audio.ding();
+ modal(`<h2>📣 "Attention shoppers!"</h2><p>The PA crackles with today's fun-fact quiz: <b>${q}</b></p><div class="row">${order.map(i=>`<button class="alt" data-i="${i}">${a[i]}</button>`).join('')}</div>`,m=>m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closeModal();if(+b.dataset.i===ci){const bon=SV.ups.speaker?200:100;G.st.bonus+=bon;SV.stats.trivia++;toast(`Correct! The line cheers. +${fm(bon)}`,'good');if(G.cur)G.cur.sat+=5;Audio.good()}else toast(`Nope, it was "${a[ci]}". The line groans.`,'bad');checkAch()}))}
+function lostChild(){Audio.ding();modal(`<h2>🧸 Lost child at the front</h2><p>A little one in a dinosaur hoodie is crying by the gumball machine.</p><div class="row"><button class="grn" id="l1">Kneel, comfort, and make a calm announcement</button><button class="alt" id="l2">Tell them to wait over there</button></div>`,()=>{
+ $('#l1').onclick=()=>{closeModal();toast('📣 "Would the grown-up of a friendly dinosaur please come to register 2?"');setTimeout(()=>{toast('🤗 Reunited! Everyone in line says "awww".','good');SV.rep=clamp(SV.rep+.2,0,5);SV.stats.lost++;(G.queue||[]).forEach(q=>q.pat=Math.min(100,q.pat+10));checkAch()},2500/(G.fast||1))};
+ $('#l2').onclick=()=>{closeModal();SV.rep=clamp(SV.rep-.15,0,5);toast('😟 Another shopper stepped in. That looked cold.','bad')}})}
+function cleanup(){if(!G.spill)return toast('Nothing to clean up');managerWait('📢 "Cleanup on aisle 4!"',2,()=>{G.spill=false;$('#spill').classList.add('hidden');SV.stats.spills++;toast('🧹 Spill cleaned. Nobody slipped!','good');checkAch();renderAll()})}
+function changeRoll(){if(!G.tapeOut&&G.tape>5)return toast('Roll is fine for now');let s=0;const steps=['Open the printer lid','Drop in the new roll','Feed the paper & close'];
+ modal(`<h2>📜 Change Receipt Roll</h2><div style="font-size:50px;text-align:center" id="rI">🖨️</div><div class="row"><button class="grn" id="rB">${steps[0]}</button></div>`,()=>{$('#rB').onclick=()=>{s++;Audio.click();if(s>=3){closeModal();G.tape=20;G.tapeOut=false;SV.stats.tapes++;toast('📜 Fresh roll loaded','good');checkAch();renderAll();return}$('#rI').textContent=['🖨️','🧻','✅'][s];$('#rB').textContent=steps[s]}})}
+function cleanScanner(){if(!G.jam)return toast('Scanner is working fine');let n=0;modal(`<h2>🔧 Clean the Scanner</h2><p>Wipe the glass! (tap 5 times)</p><div style="font-size:60px;text-align:center;cursor:pointer;user-select:none" id="sg">🔫🫧</div><div class="bar"><b id="sb"></b></div>`,()=>{$('#sg').onclick=()=>{n++;Audio.tone(300+n*120,.06,'triangle',.4);$('#sb').style.width=n*20+'%';if(n>=5){closeModal();G.jam=false;SV.stats.jams++;Audio.beep();toast('Scanner fixed! *beep*','good');checkAch();renderAll()}}})}
+/* ============ END OF DAY ============ */
+function endShift(){if(!G.running)return;G.running=false;clearInterval(G.iv);Audio.stopAmb();closeModal();$('#sticky').classList.add('hidden');
+ // a customer mid-transaction gets finished by the closing cashier
+ const actual=drawerTotal(G.drawer),expected=G.startCash+G.expectedCash;
+ toast('🔔 "The store is now closed. Thank you for shopping!"');Audio.ding();
+ drawerCount(actual,expected,counted=>summary(actual,expected,counted))}
+function drawerCount(actual,expected,cb){modal(`<h2>🗃️ End-of-Day Drawer Count</h2><p>Count your drawer and key in the total. (Starting float was ${fm(G.startCash)}.)</p><table class="sum">${DEN.map(d=>`<tr><td>${d>=100?'💵':'🪙'} ${DEN_N[d]}</td><td>× ${G.drawer[d]}</td></tr>`).join('')}</table><div class="row"><button class="grn" id="dc">Key in my count</button></div>`,()=>{$('#dc').onclick=()=>{closeModal();keypad('🗃️ Drawer Total','What is the total in the drawer?',v=>cb(v),{money:true,cancel:()=>drawerCount(actual,expected,cb)})}})}
+function summary(actual,expected,counted){const st=G.st;const acc=st.good+st.mistakes?Math.round(st.good/(st.good+st.mistakes)*100):100;
+ const avgSat=st.sat.length?st.sat.reduce((a,b)=>a+b,0)/st.sat.length:50;const stars=clamp(Math.round(avgSat/10)/2,0.5,5);const diff=actual-expected;
+ const countOK=counted===actual;if(countOK&&diff===0)SV.stats.drawerPerfect++;
+ const wage=G.endless?Math.round(G.t/60*1500):6000;const drawerPen=Math.min(0,diff)+(countOK?0:-200);const pay=Math.max(0,wage+st.tips+st.bonus+drawerPen);
+ const n=G.note;let noteOK=false;if(n.k==='served')noteOK=st.served>=n.goal;if(n.k==='drawer')noteOK=diff===0&&countOK;if(n.k==='mist')noteOK=st.mistakes<n.goal&&st.served>0;if(n.k==='tips')noteOK=st.tips>=n.goal;if(n.k==='rude')noteOK=st.rude===0&&st.served>0;
+ const noteBonus=noteOK?500:0;let audit=0;if(!G.endless&&safetyOn()&&STORE.state.hazards.length&&chance(.4)){audit=Math.min(600,200*STORE.state.hazards.length);SV.rep=clamp(SV.rep-.2,0,5)}const total=Math.max(0,pay+noteBonus-audit);SV.money+=total;SV.stats.days++;SV.stats.bestDay=Math.max(SV.stats.bestDay,total);if(G.endless)SV.stats.endlessBest=Math.max(SV.stats.endlessBest,st.served);
+ SV.rep=clamp(SV.rep*0.6+stars*0.4,0,5);let inv=null;{SV.day++;try{STORE.syncDay(SV.day-1);inv=STORE.endOfDay();syncPrices();saveStore()}catch(e){}}checkAch();save();
+ const unlock={2:'Day 2: Produce & damaged barcodes get more common. Coupons appear.',3:'Day 3: Shoplifters, returns & forgot-wallet customers unlocked!',4:'Day 4: Mystery shoppers are scouting stores…',6:'Day 6: Lines get busier.'}[SV.day];
+ const sstr='★'.repeat(Math.floor(stars))+(stars%1?'½':'')+'☆'.repeat(5-Math.ceil(stars));
+ G.lastSummary={actual,expected,counted,diff,acc,served:st.served,total,stars,countOK};
+ modal(`<h2>📊 Shift Summary — ${fmtD(G.date)}</h2><div class="stars">${sstr}</div>
+ <table class="sum"><tr><td>Customers served</td><td>${st.served}</td></tr><tr><td>Walked out / left line</td><td>${st.lost}</td></tr><tr><td>Accuracy</td><td>${acc}% (${st.mistakes} mistakes)</td></tr><tr><td>Avg satisfaction</td><td>${Math.round(avgSat)}%</td></tr>
+ <tr><td>Drawer expected</td><td>${fm(expected)}</td></tr><tr><td>Drawer actual</td><td>${fm(actual)}</td></tr><tr><td>Drawer status</td><td style="color:${diff===0?'var(--g)':'var(--r)'}">${diff===0?'Balanced ✔':diff<0?'SHORT '+fm(-diff):'OVER '+fm(diff)}</td></tr><tr><td>Your count</td><td style="color:${countOK?'var(--g)':'var(--r)'}">${fm(counted)} ${countOK?'✔':'✘ (-$2)'}</td></tr>
+ <tr><td>Shrink (theft, bad coupons)</td><td>${fm(st.shrink)}</td></tr><tr><td>Wage</td><td>${fm(wage)}</td></tr><tr><td>Tips</td><td>${fm(st.tips)}</td></tr><tr><td>Bonuses</td><td>${fm(st.bonus)}</td></tr>${audit?`<tr><td>⚠️ Safety audit fine (hazards left unfixed)</td><td style=\"color:var(--r)\">-${fm(audit)}</td></tr>`:''}<tr><td>Manager's note ${noteOK?'✅':'❌'}</td><td>${fm(noteBonus)}</td></tr><tr><td><b>Take-home</b></td><td style="color:var(--y)">${fm(total)}</td></tr><tr><td>Reputation</td><td>⭐ ${SV.rep.toFixed(1)}</td></tr></table>
+ ${inv?invSummary(inv):''}${unlock?`<p>🔓 ${unlock}</p>`:''}<div class="row"><button class="alt" id="sS">🛠 Break Room</button><button class="alt" id="sT">Title</button><button class="grn" id="sN">${G.endless?'Done':'Next Day ▶'}</button></div>`,()=>{
+  $('#sS').onclick=()=>{closeModal();shop(()=>title())};$('#sT').onclick=()=>{closeModal();title()};$('#sN').onclick=()=>{closeModal();G.endless?title():startShift(false)}})}
+/* ============ META SCREENS ============ */
+function title(){G.running=false;clearInterval(G.iv);Audio.stopAmb();closeModal();$('#title').classList.remove('hidden');$('#tSave').textContent=`Next: Day ${SV.day} (${fmtD(dayDate(SV.day))}) • Savings ${fm(SV.money)} • ⭐ ${SV.rep.toFixed(1)} • ${Object.keys(SV.ach).length}/${ACH.length} achievements`;renderHud()}
+function shop(back){const html=()=>`<h2>🛠 Break Room — Upgrades</h2><p>Savings: <b style="color:var(--y)">${fm(SV.money)}</b></p>${UPGRADES.map(u=>{const own=u.consumable?SV.coffee:SV.ups[u.id];return`<div class="upg"><div><b>${u.emo} ${u.name}</b><br><small>${u.desc}</small></div><button ${(!u.consumable&&own)||SV.money<u.cost*100?'disabled':''} data-u="${u.id}">${!u.consumable&&own?'Owned':fm(u.cost*100)}${u.consumable&&own?` (have ${own})`:''}</button></div>`}).join('')}<div class="row"><button class="alt" id="shB">Back</button></div>`;
+ const mount=m=>{m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=UPGRADES.find(x=>x.id===b.dataset.u);if(SV.money<u.cost*100)return;SV.money-=u.cost*100;if(u.consumable)SV.coffee++;else SV.ups[u.id]=true;Audio.init();Audio.ching();save();modal(html(),mount)});$('#shB').onclick=()=>{closeModal();back&&back()}};modal(html(),mount)}
+function achScreen(){modal(`<h2>🏆 Achievements ${Object.keys(SV.ach).length}/${ACH.length}</h2>${ACH.map(([id,ic,nm,ds])=>`<div class="ach ${SV.ach[id]?'on':''}"><span class="i">${SV.ach[id]?ic:'🔒'}</span><div><b>${nm}</b><br><small>${ds}</small></div></div>`).join('')}<div class="row"><button class="alt" id="aB">Back</button></div>`,()=>$('#aB').onclick=closeModal)}
+function calScreen(){const d=dayDate(SV.day);const first=new Date(d.getFullYear(),d.getMonth(),1);const days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();let cells='';for(let i=0;i<first.getDay();i++)cells+='<div style="background:none"></div>';
+ for(let i=1;i<=days;i++){const x=new Date(d.getFullYear(),d.getMonth(),i);const h=holidayOf(x);cells+=`<div class="${h?'hol':''} ${i===d.getDate()?'today':''}"><b>${i}</b><br>${h?h.name.split(' ').pop():''}${isSeniorDay(x)?'👵':''}${isTruckDay(x)?'🚚':''}</div>`}
+ const h=holidayOf(d);modal(`<h2>📅 ${MON[d.getMonth()]} ${d.getFullYear()}</h2><div class="cal">${DOW.map(w=>`<div style="min-height:0;background:none"><b>${w[0]}</b></div>`).join('')}${cells}</div><p class="sub">👵 Senior Tuesdays • 🚚 Truck Thursdays • Holiday weeks change inventory & shoppers. Next shift: <b>${fmtD(d)}</b>${h?' — '+h.name:''}</p><div class="row"><button class="alt" id="cB">Back</button></div>`,()=>$('#cB').onclick=closeModal)}
+function howTo(back){modal(`<h2>❓ How to Play</h2>
+<p><b>Scan</b> items by tapping them on the belt (or <kbd>Space</kbd>). Tags: <span style="color:#2ecc71">PLU</span> = produce code, <span style="color:#ff4d4d">DMG</span> = key in the shelf price, <span style="color:#c08cff">ID</span> = check age vs today's date, <span style="color:#ff8c00">50%</span> = clearance sticker (spot fakes!), ×N = multipack quantity.</p>
+<p><b>Talk</b> using the reply buttons. Polite = happier customers & tips. Snippy = trouble (mystery shoppers notice!).</p>
+<p><b>TOTAL</b> when the belt is empty. Check coupons (date, item on receipt, minimum), then take payment: key in cash tendered and tap bills/coins to make change; insert the chip; split benefit cards (food only); refuse checks politely.</p>
+<p><b>Register keys:</b> Void Item (tap a receipt line first), Void Txn (manager), Suspend/Resume (forgot wallet!), Price Override (manager key), Bottom of Basket (sneaky items under carts 👀), Call Mgr (suspected theft), Cleanup, Change Roll, Clean Scanner. On Tuesdays press 👵 for seniors who ask.</p>
+<p><b>End of day:</b> count the drawer. Short or over costs you. Spend savings in the Break Room.</p>
+<h3>⌨️ Keyboard</h3><p><kbd>Space</kbd> scan • <kbd>Enter</kbd> total/confirm • <kbd>V</kbd> void • <kbd>S</kbd> suspend • <kbd>R</kbd> resume • <kbd>O</kbd> override • <kbd>B</kbd> basket • <kbd>G</kbd> manager • <kbd>P</kbd> PLU • <kbd>C</kbd> cleanup • <kbd>J</kbd> scanner • <kbd>1/2/3</kbd> polite/neutral/snippy • <kbd>0-9</kbd> keypad • <kbd>M</kbd> mute • <kbd>Esc</kbd> pause</p><div class="row"><button class="alt" id="hB">Got it</button></div>`,()=>$('#hB').onclick=()=>{closeModal();back&&back()})}
+function settings(back){const h=()=>`<h2>⚙ Settings</h2><h3>Difficulty</h3><div class="seg">${['chill','normal','hardcore'].map(d=>`<button data-d="${d}" class="${SV.diff===d?'on':''}">${d}</button>`).join('')}</div><p class="sub">Chill: 5-min shifts, patient customers, rare declines. Normal: 4 min. Hardcore: 3 min, impatient, more events. Applies next shift.</p>
+ <h3>Volume: <span id="vv">${SV.vol}%</span></h3><input type="range" min="0" max="40" value="${SV.vol}" id="vol" style="width:100%"><div class="row"><button class="alt" id="stT">Tutorial tips: ${SV.tips?'ON':'OFF'}</button><button class="alt" id="stM">${Audio.muted?'🔇 Unmute':'🔊 Mute'}</button></div>
+ <h3>Icons</h3><div class="seg">${[['auto','Auto'],['emoji','Emoji'],['simple','Simple']].map(([k,n])=>`<button data-ic="${k}" class="${window.DGIcons&&DGIcons.mode===k?'on':''}">${n}</button>`).join('')}</div><p class="sub">Auto swaps any emoji your device can't draw (empty boxes) for simple drawn icons. Simple forces them everywhere.</p>
+ <h3>Background</h3><div class="row"><button class="alt" id="stBg">Faint store outline: ${SV.bg===false?'OFF':'ON'}</button></div><div class="row"><button class="alt" id="stSf">Safety events: ${SV.safety===false?'OFF':'ON'}</button></div><h3>Save</h3><p class="sub">Progress saves automatically on this device.</p><div class="row"><button class="red" id="stR">Reset save</button><button class="alt" id="stB">Back</button></div>`;
+ const mount=m=>{m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{SV.diff=b.dataset.d;save();modal(h(),mount)});
+  $('#vol').oninput=e=>{SV.vol=+e.target.value;Audio.vol=SV.vol/100;Audio.set();$('#vv').textContent=SV.vol+'%';save()};
+  $('#stT').onclick=()=>{SV.tips=!SV.tips;save();modal(h(),mount)};$('#stSf').onclick=()=>{SV.safety=SV.safety===false;save();modal(h(),mount)};$('#stBg').onclick=()=>{SV.bg=SV.bg===false;save();drawBg();modal(h(),mount)};m.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{DGIcons.setMode(b.dataset.ic);modal(h(),mount)});$('#stM').onclick=()=>{toggleMute();modal(h(),mount)};
+  $('#stR').onclick=()=>{$('#stR').outerHTML='<button class="red" id="stR2">Tap again to ERASE everything</button>';$('#stR2').onclick=()=>{localStorage.removeItem(SAVE_KEY);SV=jclone(DEF);save();closeModal();title();toast('Save reset')}};
+  $('#stB').onclick=()=>{closeModal();back&&back()}};modal(h(),mount)}
+function toggleMute(){Audio.init();Audio.muted=!Audio.muted;SV.muted=Audio.muted;Audio.set();save();$('#bMute').textContent=Audio.muted?'🔇':'🔊'}
+function pauseMenu(){modal(`<h2>⏸ On Break</h2><p>The clock is stopped. Customers are frozen mid-sigh.</p><div class="row"><button class="grn" id="pR">▶ Resume</button><button class="alt" id="pH">How to Play</button><button class="alt" id="pS">Settings</button><button class="red" id="pQ">Clock Out Early</button></div>`,()=>{
+ $('#pR').onclick=togglePause;$('#pH').onclick=()=>howTo(pauseMenu);$('#pS').onclick=()=>settings(pauseMenu);$('#pQ').onclick=()=>{G.paused=false;closeModal();endShift()}})}
+function togglePause(){if(!G.running)return;if(G.paused){G.paused=false;closeModal();tick.last=performance.now();return}
+ if(G.modalOpen)return toast('Finish this step first, then pause');G.paused=true;pauseMenu()}
+const TUT=["Welcome to the register! Customers put items on the belt. <b>Tap each item</b> to scan it (beep!).","Use the colored reply buttons under the speech bubble to chat. Polite = tips.","Green <b>PLU</b> tag = produce, key the 4-digit code. Red <b>DMG</b> = type the shelf price.","When the belt is empty, press <b>TOTAL</b>. Check coupons, then take payment.","Cash: key in what they handed you, then tap bills & coins until you hit the change due.","Tap a receipt line, then <b>Void Item</b> to remove it. Forgot wallet? <b>Suspend</b> → <b>Resume</b> later.","End of shift: count the drawer. ⏸ pauses anytime. You got this! 💛"];
+function tutorial(i){if(!SV.tips||i>=TUT.length){$('#sticky').classList.add('hidden');return}$('#sticky').classList.remove('hidden');$('#stickyTxt').innerHTML=TUT[i];$('#stickyNext').onclick=()=>tutorial(i+1);$('#stickyOff').onclick=()=>{SV.tips=false;save();tutorial(99)}}
+/* ============ RENDER ============ */
+function buildShelves(){const av=availItems().filter(i=>!i.age);const el=$('#shelves');el.innerHTML='';const n=Math.max(8,Math.min(22,Math.floor((el.clientWidth||600)/26)));
+ for(let i=0;i<n;i++){const it=av[(i*7+SV.day*3)%av.length];if(shelfQty(it)>0)el.appendChild(document.createTextNode(it.emo));else{const g=document.createElement('span');g.className='gap';g.title='empty';el.appendChild(g)}}
+ if(window.DGIcons&&DGIcons.mode!=='emoji'&&window.DGIconsWalk)DGIconsWalk(el)}
+function invSummary(r){const t=r.truck,p=r.putAway,o=r.order,ro=r.rotate;const oos=CAT.filter(i=>!i.hol&&STORE.onHand(i.id).total<=0).length;
+ return `<h3>📦 Overnight in the stockroom</h3><table class="sum">${t?`<tr><td>Truck arrived</td><td>${t.units} units • ${t.rtCount} rolltainers • ${t.toteCount} totes</td></tr><tr><td>Freight labor</td><td>~${Math.round(t.labor.offRegisterMin/6)/10} h off register</td></tr><tr><td>Put away</td><td>${p.toShelf} shelf • ${p.toTop} sky (partials) • ${p.toStockroom} backroom O/S</td></tr>`:`<tr><td>Next truck</td><td>Store day ${STORE.nextTruckArrival()}</td></tr>`}
+ <tr><td>Expired pulled / marked down</td><td>${ro.expired} / ${ro.markdowns}</td></tr><tr><td>Faced from top-stock &amp; back</td><td>${ro.faced} units</td></tr>${o?`<tr><td>Auto-order</td><td>${o.lineCount} SKUs on ${o.all.length} PO(s)</td></tr>`:''}${r.priceChanges&&r.priceChanges.length?`<tr><td>Price changes (tags to hang)</td><td>${STORE.pendingTags().length}</td></tr>`:''}<tr><td>Out of stock</td><td>${oos} SKUs</td></tr></table>`}
+function invScreen(back){const cats={};for(const it of CAT){const k=STORE.skus[it.id].category;const h=STORE.onHand(it.id);const c=cats[k]||(cats[k]={n:0,shelf:0,top:0,back:0,oos:0});c.n++;c.shelf+=h.shelf;c.top+=h.top;c.back+=h.stockroom+h.rolltainer;if(!h.total)c.oos++}
+ const open=STORE.state.orders.filter(o=>o.status==='open');const L=STORE.state.ledger;const errs=STORE.audit();
+ modal(`<h2>📦 Stockroom &amp; Inventory</h2><p class="sub">Store day ${STORE.state.day} • ${STORE.totalUnits()} units on hand • next truck day ${STORE.nextTruckArrival()} • ${open.length} open order(s) • format ${StoreModel.STORE_LAYOUT.format}</p>${STORE.state.hazards.length?`<p>⚠️ ${STORE.state.hazards.map(h=>h.text).join('; ')}</p>`:''}${STORE.pendingTags().length?`<p>🏷 ${STORE.pendingTags().length} shelf tag(s) not hung yet</p>`:''}
+ <table class="inv"><tr><th>Category</th><th>SKUs</th><th>Shelf</th><th>Sky</th><th>Back</th><th>Out</th></tr>${Object.keys(cats).sort().map(k=>{const c=cats[k];return`<tr><td>${k}</td><td>${c.n}</td><td>${c.shelf}</td><td>${c.top}</td><td>${c.back}</td><td style="color:${c.oos?'var(--r)':'inherit'}">${c.oos}</td></tr>`}).join('')}</table>
+ <p class="sub">Ledger: opening ${L.opening} + received ${L.received} + returns ${L.returned} − sold ${L.sold} − shrink ${L.shrink}. Audit: ${errs.length?'<b style="color:var(--r)">'+errs.length+' problem(s)</b>':'✔ balanced'}</p>
+ <div class="row"><button class="alt" id="iX">⬇ Export JSON</button><button class="red" id="iR">Reset inventory</button><button class="grn" id="iB">Back</button></div>`,()=>{
+  $('#iX').onclick=()=>{const b=new Blob([STORE.exportJSON()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='store-inventory-day'+STORE.state.day+'.json';document.body.appendChild(a);a.click();a.remove()};
+  $('#iR').onclick=()=>{STORE=new StoreModel.Store().init(CAT);saveStore();invScreen(back);toast('Inventory reset')};
+  $('#iB').onclick=()=>{closeModal();back&&back()}})}
+/* ===== playable stocking task: one rolltainer, off register. Modal-only, no animation loop. ===== */
+function freight(){const F={t:STORE.makeStockingTask(),err:0,i:0,q:0,cart:[],log:[]};saveStore();F.qs=StoreModel.GENERAL_SAFETY.slice();
+ const ROW=(a)=>`<div class="row" style="flex-direction:column">${a}</div>`;
+ const btn=(id,txt,ok,cls)=>`<button class="${cls||'alt'}" id="${id}" ${ok?'data-ok="1"':''}>${txt}</button>`;
+ const hdr=()=>`<h2>🚚 Freight — ${F.t.rtId}</h2><p class="sub">Off register • par ${F.t.parMin} min per rolltainer • ${F.t.lines.length} SKUs • ${F.t.boxes} cases • mistakes ${F.err}</p>`;
+ const miss=(why)=>{F.err++;Audio.buzz();toast('❌ '+why,'bad')};
+ function safety(){if(F.q>=F.qs.length)return sortStep();const s=F.qs[F.q];const opts=[[s.ok,1],[s.bad,0]].sort(()=>Math.random()-.5);
+  modal(hdr()+`<h3>🦺 Safe handling ${F.q+1}/${F.qs.length}</h3><p class="sub"><b>General safe-handling practice — not a company procedure.</b></p><p>${s.q}</p>${ROW(opts.map((o,i)=>btn('sq'+i,o[0],o[1])).join(''))}`,()=>{
+   opts.forEach((o,i)=>$('#sq'+i).onclick=()=>{if(o[1]){Audio.beep();F.q++;safety()}else{miss('Unsafe — '+s.ok);if(s.id==='egress')STORE.addHazard('rt-egress','Rolltainer '+F.t.rtId+' left in an exit route');safety()}})})}
+ function sortStep(){const left=F.t.lines.filter(l=>F.cart.indexOf(l)<0);if(!left.length){F.i=0;return stock()}
+  const next=left.slice().sort((a,b)=>a.aisle<b.aisle?-1:a.aisle>b.aisle?1:0)[0];
+  modal(hdr()+`<h3>📋 Load the stocking cart in aisle order</h3><p class="sub">Work the top layer first. Tap the item for the lowest aisle next (A01 → A10).</p>${ROW(left.map((l,i)=>btn('so'+i,`${CAT[l.sku].emo} ${l.name} × ${l.qty} — aisle ${l.aisle}`,l.aisle===next.aisle)).join(''))}`,()=>{
+   left.forEach((l,i)=>$('#so'+i).onclick=()=>{if(l.aisle!==next.aisle){miss(`Aisle ${next.aisle} comes first`);return}F.cart.push(l);Audio.beep();sortStep()})})}
+ function stock(){if(F.i>=F.cart.length)return board();const l=F.cart[F.i];const ch=STORE.labelChoices(l);const pv=STORE.previewLot(F.t.rtId,l.sku);
+  modal(hdr()+`<h3>📦 ${F.i+1}/${F.cart.length}: ${CAT[l.sku].emo} ${l.name} × ${pv.qty}</h3><p class="sub">Case pack ${l.casePack}${l.heavy?' • <b>heavy</b>':''}. Shelf label says <b>${l.tag}</b> in ${l.aisle}. Where does it go?</p>${ROW(ch.map((c,i)=>btn('lc'+i,c.text,c.ok)).join(''))}`,()=>{
+   ch.forEach((c,i)=>$('#lc'+i).onclick=()=>{if(!c.ok){miss('Wrong location — check the label');return}Audio.beep();
+    if(pv.partial>0){const want=pv.skyOk?'sky':'backroom';
+     modal(hdr()+`<h3>Shelf is full</h3><p>${pv.toShelf} on the shelf. Left over: <b>${pv.fullCases} full case(s)</b> → backroom O/S racks, and a <b>partial case of ${pv.partial}</b>${pv.heavy?' (heavy)':''}.</p><p class="sub">Sky shelf = partial-case leftovers only; never full cases or heavy items.</p>${ROW(btn('ov1','⬆ Partial to the sky shelf',want==='sky')+btn('ov2','📦 Partial to backroom O/S',want==='backroom'))}`,()=>{
+      $('#ov1').onclick=()=>doLot(l,'sky');$('#ov2').onclick=()=>doLot(l,'backroom')})}else doLot(l,'backroom')})})}
+ function doLot(l,ov){const r=STORE.workLot(F.t.rtId,l.sku,l.locId,ov);r.errors.forEach(e=>miss({'heavy-on-sky':'Heavy items never go on the sky shelf','sky-full':'Sky shelf has no room — backroom','partial-to-backroom':'That partial fits the sky shelf'}[e]||e));
+  F.log.push(`${l.name}: ${r.toShelf} shelf • ${r.toSky} sky • ${r.toBack} back`);F.i++;saveStore();stock()}
+ function board(){const opts=[['♻️ Break down all '+F.t.boxes+' boxes onto the cardboard rolltainer',1],['Stack the flat boxes at the end of the aisle for later',0]].sort(()=>Math.random()-.5);
+  modal(hdr()+`<h3>♻️ Cardboard</h3><p>You opened ${F.t.boxes} cases.</p>${ROW(opts.map((o,i)=>btn('cb'+i,o[0],o[1])).join(''))}`,()=>opts.forEach((o,i)=>$('#cb'+i).onclick=()=>{if(!o[1])miss('Boxes in the aisle are a trip hazard');done(!!o[1])}))}
+ function done(broke){const empty=STORE.finishRt(F.t.rtId,broke,F.t.boxes);saveStore();const mins=F.t.parMin+F.err*3;const pay=Math.round(mins/60*1600);SV.money+=pay;SV.stats.freight=(SV.stats.freight||0)+1;save();
+  F.result={err:F.err,mins,pay,empty};window._lastFreight=F.result;
+  modal(`<h2>✅ Rolltainer worked</h2><table class="sum"><tr><td>Mistakes</td><td>${F.err}</td></tr><tr><td>Time (par ${F.t.parMin} + 3/mistake)</td><td>${mins} min</td></tr><tr><td>Pay at $16/hr</td><td style="color:var(--y)">${fm(pay)}</td></tr><tr><td>Empty RT returned</td><td>${empty?'yes':'no'}</td></tr></table><p class="sub">${F.log.join('<br>')}</p><div class="row"><button class="alt" id="fA">Work another</button><button class="grn" id="fB">Done</button></div>`,()=>{$('#fA').onclick=()=>freight();$('#fB').onclick=()=>{closeModal();title()}})}
+ safety()}
+/* faint 'etheric' floor-plan silhouette behind the UI, drawn once from STORE_LAYOUT (no animation loop) */
+function drawBg(){const cv=$('#bgStore');if(!cv)return;if(SV.bg===false){cv.style.display='none';return}cv.style.display='';
+ const W=cv.width=Math.round(innerWidth/2),H=cv.height=Math.round(innerHeight/2);const x=cv.getContext('2d');const Ly=StoreModel.STORE_LAYOUT;
+ const bw=Ly.building.width,bl=Ly.building.length;const s=Math.min(W/(bl+8),H/(bw+8));const ox=(W-bl*s)/2,oy=(H-bw*s)/2;
+ /* long side = storefront at bottom; x along length, y along width */
+ const R=(a,b,c,d,col)=>{x.fillStyle=col;x.fillRect(ox+a*s,oy+b*s,c*s,d*s)};
+ R(0,0,bl,bw,'#3a3a2a');R(bl-Ly.backStrip.depth,0,Ly.backStrip.depth,bw,'#2a2a3a');
+ const n=Ly.aisles.length,gap=(bl-Ly.backStrip.depth-10)/n;for(let i=0;i<n;i++)R(6+i*gap+gap*.3,10,gap*.35,Ly.aisleLength*bw/140*1.6,'#8a8a6a');
+ R(2,2,bl-Ly.backStrip.depth-4,3,'#5a8aa0');R(4,bw-Ly.checkout.d-2,Ly.checkout.w,Ly.checkout.d,'#d4c060');R(0,bw-3,10,3,'#e0e0e0')}
+window.addEventListener('resize',()=>{clearTimeout(drawBg.t);drawBg.t=setTimeout(()=>{drawBg();if(G&&G.running)buildShelves()},200)});
+function renderHud(){const s=Math.max(0,Math.ceil(G.t||0));$('#hDay').textContent=G.endless?'♾ Endless':'Day '+SV.day;$('#hDate').textContent=G.date?fmtD(G.date)+(G.senior?' 👵':'')+(G.hol?' 🎉':''):fmtD(dayDate(SV.day));$('#hClock').textContent=(G.rush?'🔥 ':'⏱ ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ $('#hMoney').textContent='💵 '+fm(SV.money);$('#hRep').textContent='⭐ '+SV.rep.toFixed(1);$('#stressbar b').style.width=(G.stress||0)*100+'%';
+ const pb=$('#patience b');if(G.cur){pb.style.width=clamp(G.cur.pat,0,100)+'%';pb.style.background=G.cur.pat>50?'var(--g)':G.cur.pat>25?'#ffb000':'var(--r)'}else pb.style.width='0%';
+ const q=$('#queue');const want=(G.queue||[]).map(c=>c.face).join('');if(q.dataset.v!==want){q.dataset.v=want;q.innerHTML=(G.queue||[]).map(c=>`<span>${c.face}</span>`).join('')+(G.queue&&G.queue.length?`<small style="font-size:11px;color:#aaa;align-self:center">&nbsp;${G.queue.length} in line</small>`:'')}}
+function renderBelt(){const b=$('#belt');const want=new Set((G.belt||[]).map(x=>x.uid));
+ [...b.children].forEach(e=>{if(!want.has(e.dataset.u))e.remove()});const have=new Set([...b.children].map(e=>e.dataset.u));
+ for(const x of G.belt||[]){if(have.has(x.uid))continue;const it=x.it;const d=document.createElement('div');d.className='item';d.dataset.u=x.uid;
+  const tag=it.plu?'<span class="tag pl">PLU</span>':x.damaged?'<span class="tag dm">DMG</span>':it.age?`<span class="tag ag">ID ${it.age}+</span>`:x.clear?'<span class="tag cl">50%</span>':x.qty>1?`<span class="tag">×${x.qty}</span>`:'';
+  d.innerHTML=`${tag}<div class="e">${it.emo}</div><div class="n">${esc(it.name)}${it.weighted?' '+x.lbs.toFixed(2)+'lb':''}</div>${it.plu?'<div class="bc">no barcode</div>':x.damaged?'<div class="bc">▒▒░▓▒░</div>':`<div class="bc bars"></div><div class="bc">${it.bc}</div>`}`;
+  d.onclick=()=>scanItem(x.uid,d);b.appendChild(d)}
+ $('#basket').classList.toggle('hidden',!(G.cur&&G.cur.hidden));
+ $('#beltmsg').textContent=G.cur?(G.belt.length?`${G.belt.length} item(s) to scan • tap or Space`:G.phase==='scan'?(G.lines.length?'Belt clear → press TOTAL':'Waiting…'):''):'Waiting for the next customer…'}
+function renderScreen(){const s=$('#screen');if(!G.lines||!G.lines.length)s.innerHTML='<div style="opacity:.6">REG '+lcdActiveRegister()+' READY<br>SCAN ITEM…</div>';
+ else{s.innerHTML=G.lines.map((l,i)=>`<div class="ln ${i===G.sel?'sel':''} ${l.void?'void':''} ${l.coupon?'disc':''}" data-i="${i}"><span>${l.qty>1?l.qty+'× ':''}${esc(l.name)}${l.tax&&!l.coupon?' <small>T</small>':''}${l.ebt&&!l.coupon?' <small>F</small>':''}</span><span>${l.coupon?(l.shown?'-'+fm(l.shown):'—'):fm(l.price*l.qty)}${l.disc&&!l.coupon&&!l.void?' <small>-'+fm(l.disc)+'</small>':''}</span></div>`).join('');
+  s.querySelectorAll('.ln').forEach(e=>e.onclick=()=>{G.sel=+e.dataset.i;renderScreen()});s.scrollTop=s.scrollHeight}
+ const T=G.lines&&G.lines.length?totals():{sub:0,disc:0,tax:0,total:0};$('#tSub').textContent=fm(T.sub);$('#tDisc').textContent='-'+fm(T.disc);$('#tTax').textContent=fm(T.tax);$('#tTot').textContent=fm(T.total)}
+function renderAll(){renderHud();renderBelt();renderScreen();$('#tapeLeft').textContent=G.tapeOut?'OUT':(G.tape!=null?G.tape:20);$('#tipJar').textContent=fm(G.st?G.st.tips:0);$('#drawerTip').textContent='🗃 Drawer: '+(G.drawer?fm(drawerTotal(G.drawer)):'—');
+ $('#bTape').style.outline=G.tapeOut?'2px solid var(--r)':'';$('#bJam').style.outline=G.jam?'2px solid var(--r)':'';$('#bClean').style.outline=G.spill?'2px solid var(--r)':'';$('#bTotal').disabled=!(G.cur&&G.phase==='scan');
+ let sb=$('#bSenior');if(G.senior&&G.running&&!sb){sb=document.createElement('button');sb.id='bSenior';sb.className='alt';sb.textContent='👵 Senior 10%';sb.onclick=()=>{if(!G.modalOpen&&!G.paused)seniorDisc()};$('#btns').appendChild(sb)}if(!(G.senior&&G.running)&&sb)sb.remove()}
+/* ============ INPUT ============ */
+const bind={bTotal:pressTotal,bVoid:voidItem,bVoidT:voidTxn,bSusp:suspend,bResume:resume,bOverride:override,bBob:bottomOfBasket,bMgr:callManager,bPlu:pluBrowse,bClean:cleanup,bTape:changeRoll,bJam:cleanScanner};
+for(const k in bind)$('#'+k).onclick=()=>{if(!G.running||G.paused||G.modalOpen||!G.started)return;Audio.click();bind[k]()};
+$('#spill').onclick=()=>{if(!G.modalOpen)cleanup()};
+$('#bMute').onclick=toggleMute;$('#bPause').onclick=togglePause;
+$('#tPlay').onclick=()=>startShift(false);$('#tEndless').onclick=()=>startShift(true);$('#tShop').onclick=()=>shop();$('#tAch').onclick=achScreen;$('#tCal').onclick=calScreen;$('#tInv').onclick=()=>invScreen();$('#tFr').onclick=()=>freight();drawBg();$('#tHow').onclick=()=>howTo();$('#tSet').onclick=()=>settings();
+document.addEventListener('keydown',e=>{const k=e.key;
+ if(G.kp&&G.modalOpen){if(/^[0-9]$/.test(k)||k==='Backspace'){e.preventDefault();return G.kp.add(k)}if(k==='Enter'){e.preventDefault();return G.kp.ok()}}
+ if(k==='m'||k==='M')return toggleMute();
+ if(k==='Escape'){if(G.running)return togglePause();return}
+ if(G.modalOpen){if(k==='Enter'){const b=$('#modal .grn:not(:disabled)');if(b){e.preventDefault();b.click()}}return}
+ if(!G.running||G.paused||!G.started)return;
+ if(k===' '){e.preventDefault();const x=G.belt&&G.belt[0];if(x)scanItem(x.uid,document.querySelector(`.item[data-u="${x.uid}"]`));return}
+ const map={Enter:pressTotal,v:voidItem,s:suspend,r:resume,o:override,b:bottomOfBasket,g:callManager,p:pluBrowse,c:cleanup,j:cleanScanner};const kk=k.length===1?k.toLowerCase():k;
+ if(map[kk]){e.preventDefault();map[kk]()}
+ if(['1','2','3'].includes(k)&&G.cur&&!G.cur.replied)reply(['p','n','s'][+k-1])});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.running&&!G.paused&&!G.modalOpen)togglePause()});
+Audio.muted=!!SV.muted;Audio.vol=(SV.vol!=null?SV.vol:7)/100;$('#bMute').textContent=Audio.muted?'🔇':'🔊';
+title();
+window.CSIM={get G(){return G},get SV(){return SV},calc,couponValid,makeChangeGreedy,drawerTotal,tenderFor,ageOn,CAT,P,ACH,UPGRADES,save,load,Audio,startShift,endShift,genCustomer,recalcCoupons,totals,TAX};
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "assignments": {
+    "I6-N-B04-S2": {
+      "url": "/assets/bay-imagery/imported/I6-N-B04-S2-d260dd4aee28-cover.webp",
+      "filename": "I6-N-B04-S2.jpg",
+      "category": "canned vegetables",
+      "width": 3.9,
+      "height": 0.89,
+      "originalWidth": 1025,
+      "originalHeight": 220,
+      "orientation": "landscape",
+      "fit": "cover",
+      "sha256": "d260dd4aee28"
+    }
+  }
+}

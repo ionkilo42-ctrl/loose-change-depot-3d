@@ -1,0 +1,102 @@
+{
+ "near": 1,
+ "hint": true,
+ "enter": 1,
+ "custAtCounter": [
+  {
+   "id": "0.26475945477949603",
+   "x": 29.55,
+   "y": 10.2,
+   "state": "counter"
+  }
+ ],
+ "scan": {
+  "belt_before": 5,
+  "clicked": 5,
+  "lines": 5,
+  "belt_after": 0
+ },
+ "posScreen": {
+  "id": "0.26475945477949603",
+  "face": "\ud83e\uddd3",
+  "belt": 0,
+  "phase": "scan",
+  "lines": 5,
+  "list": [
+   [
+    "Windshield Wash 1gal",
+    "$7.75",
+    "3634-6355",
+    "estimated"
+   ],
+   [
+    "Betty Crocker Cake Mix",
+    "$1.95",
+    "9474-6018",
+    "estimated"
+   ],
+   [
+    "Depot Choice Corn Flakes",
+    "$4.00",
+    "5501-6462",
+    "estimated"
+   ],
+   [
+    "Crest",
+    "$3.25",
+    "5301-4326",
+    "estimated"
+   ],
+   [
+    "Lunch Box",
+    "$12.00",
+    "1464-6412",
+    "estimated"
+   ]
+  ],
+  "tot": "$29.68"
+ },
+ "sale": {
+  "served": 1,
+  "cur": false,
+  "phase": "idle"
+ },
+ "leaving": [
+  {
+   "id": "0.26475945477949603",
+   "x": 33.39967476260319,
+   "y": 10.142110153945817,
+   "state": "leave"
+  }
+ ],
+ "queued": [
+  {
+   "id": "0.7370102403107099",
+   "x": 33.8,
+   "y": 13.2,
+   "state": "queue"
+  },
+  {
+   "id": "0.796134060265669",
+   "x": 31.699999999999996,
+   "y": 13.2,
+   "state": "queue"
+  },
+  {
+   "id": "0.40322096647452166",
+   "x": 29.55,
+   "y": 10.2,
+   "state": "counter"
+  }
+ ],
+ "left": null,
+ "iframeHidden": true,
+ "simPaused": true,
+ "focus": [
+  "BODY",
+  true
+ ],
+ "freeRoam": true,
+ "errors": [],
+ "pass": true
+}

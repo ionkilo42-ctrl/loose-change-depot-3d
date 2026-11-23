@@ -1,0 +1,82 @@
+{
+ "noGL": false,
+ "walk": {
+  "from": [
+   40,
+   20
+  ],
+  "to": [
+   40,
+   25.09940000000001
+  ],
+  "moved": true
+ },
+ "wallCollision": {
+  "pos": [
+   74.99999999999999,
+   100
+  ],
+  "ok": true
+ },
+ "shelfCollision": {
+  "pos": [
+   22.3996,
+   50
+  ],
+  "ok": true
+ },
+ "fps_swiftshader_1024x640": [
+  11.804052724768853,
+  9.70616782846555,
+  11.250703168948036,
+  11.077263915812802
+ ],
+ "stocking": {
+  "skyPlacements": 5,
+  "rackPlacements": 7,
+  "log": [
+   "rt at 15,116",
+   "aim rt",
+   "held RT0359",
+   "egress hazards 1",
+   "regrab RT0359",
+   "parked hazards now 0"
+  ],
+  "steps": [
+   "Soda 2 Liter:ok",
+   "Frosted Cereal:ok",
+   "Ground Coffee:ok",
+   "Flip Flops:ok",
+   "Ballpoint Pens:ok",
+   "Gift Bag:ok",
+   "Party Plates:ok"
+  ],
+  "wrong": 1,
+  "mistakes": 2,
+  "mlog": [
+   "rt-egress",
+   "wrong-location"
+  ],
+  "finished": true,
+  "audit0": [],
+  "audit": [],
+  "rtLeft": 0,
+  "cardboard": 15,
+  "hazards": []
+ },
+ "persist": {
+  "before": "15:1",
+  "after": "15:1",
+  "keys": [
+   "store3d.v1.model",
+   "store3d.v1.ui"
+  ],
+  "auditAfterReload": []
+ },
+ "fps_low": [
+  38.71092615890834,
+  13.77139484556365,
+  16.19047619047619
+ ],
+ "consoleErrors": []
+}

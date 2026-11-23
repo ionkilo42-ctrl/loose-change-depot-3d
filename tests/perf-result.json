@@ -1,0 +1,79 @@
+{
+ "mobile": {
+  "baseline": {
+   "readyMs": 5450,
+   "longestBlockMs": 2759,
+   "longTasks": 5,
+   "frameMedMs": 116.7,
+   "frameP95Ms": 250.1,
+   "calls": 940,
+   "callsMax": 1020,
+   "callsAvg": 843,
+   "tris": 201662,
+   "textures": 230,
+   "geometries": 861,
+   "heapMB": 41
+  },
+  "current": {
+   "readyMs": 3494,
+   "longestBlockMs": 820,
+   "longTasks": 11,
+   "frameMedMs": 83.4,
+   "frameP95Ms": 183.3,
+   "calls": 134,
+   "callsMax": 166,
+   "callsAvg": 111,
+   "tris": 203756,
+   "textures": 26,
+   "geometries": 207,
+   "heapMB": 25
+  },
+  "checks": {
+   "calls": true,
+   "textures": true,
+   "geometries": true,
+   "startupBlock": true,
+   "frame": true,
+   "heap": true
+  }
+ },
+ "desktop": {
+  "baseline": {
+   "readyMs": 2719,
+   "longestBlockMs": 1104,
+   "longTasks": 2,
+   "frameMedMs": 116.6,
+   "frameP95Ms": 266.6,
+   "calls": 874,
+   "callsMax": 890,
+   "callsAvg": 796,
+   "tris": 201098,
+   "textures": 210,
+   "geometries": 817,
+   "heapMB": 27
+  },
+  "current": {
+   "readyMs": 1790,
+   "longestBlockMs": 600,
+   "longTasks": 5,
+   "frameMedMs": 116.6,
+   "frameP95Ms": 233.3,
+   "calls": 119,
+   "callsMax": 157,
+   "callsAvg": 106,
+   "tris": 202292,
+   "textures": 22,
+   "geometries": 195,
+   "heapMB": 24
+  },
+  "checks": {
+   "calls": true,
+   "textures": true,
+   "geometries": true,
+   "startupBlock": true,
+   "frame": true,
+   "heap": true
+  }
+ },
+ "pass": true
+}

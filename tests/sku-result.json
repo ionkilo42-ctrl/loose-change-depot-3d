@@ -1,0 +1,116 @@
+{
+ "skus": 703,
+ "verified": [
+  "Friskies PF Wet Cat Food Chicken/Gravy 5.5oz",
+  "Febreze Plug Refill Rainforest 2ct",
+  "Depot Choice SpkWater Black Cherry 1L"
+ ],
+ "placed_vs_merch_names": [
+  703,
+  711
+ ],
+ "verified_detail": [
+  {
+   "name": "Friskies PF Wet Cat Food Chicken/Gravy 5.5oz",
+   "sku": "0109-0601",
+   "tagCode": "0500-0017-0180",
+   "price": 85,
+   "slot": "A-3",
+   "fac": "F2",
+   "placed": {
+    "label": "G10EWet cat food",
+    "slot": "A-3",
+    "fac": "F2"
+   }
+  },
+  {
+   "name": "Febreze Plug Refill Rainforest 2ct",
+   "sku": "3955-2501",
+   "tagCode": "0307-7214-6088",
+   "price": 1250,
+   "slot": "A-6",
+   "fac": "TR",
+   "placed": {
+    "label": "G12WAir care",
+    "slot": "A-6",
+    "fac": "F2"
+   }
+  },
+  {
+   "name": "Depot Choice SpkWater Black Cherry 1L",
+   "sku": "0089-1901",
+   "tagCode": "0615-0011-8909",
+   "price": 100,
+   "slot": "B-5",
+   "fac": "F3",
+   "placed": {
+    "label": "G14EWater",
+    "slot": "B-5",
+    "fac": "F3"
+   }
+  }
+ ],
+ "hover": "Wet Cat Food Gravy",
+ "simCatalog": 703,
+ "simItems": 188,
+ "simMapped": 166,
+ "simSample": [
+  [
+   "Hair Dryer",
+   650,
+   "2833-7094",
+   "estimated",
+   "health"
+  ],
+  [
+   "Depot Choice Sugar 4lb",
+   175,
+   "5689-6008",
+   "estimated",
+   "food"
+  ],
+  [
+   "Chips Ahoy!",
+   250,
+   "9051-4895",
+   "estimated",
+   "snack"
+  ],
+  [
+   "Block Bucket",
+   650,
+   "5639-6889",
+   "estimated",
+   "toys"
+  ],
+  [
+   "Play Ball",
+   600,
+   "1045-6361",
+   "estimated",
+   "toys"
+  ],
+  [
+   "Murray's Pomade",
+   650,
+   "4220-9745",
+   "estimated",
+   "health"
+  ],
+  [
+   "Block Bucket",
+   650,
+   "5639-6889",
+   "estimated",
+   "toys"
+  ],
+  [
+   "Swanson Chicken Broth",
+   175,
+   "3463-2401",
+   "estimated",
+   "food"
+  ]
+ ],
+ "fails": []
+}

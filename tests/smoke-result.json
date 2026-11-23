@@ -1,0 +1,118 @@
+{
+ "noGL": false,
+ "counts": {
+  "gondolas": 14,
+  "islands": 6,
+  "backWallSections": 26,
+  "leftWallSections": 11,
+  "rightCoolerDoors": 21,
+  "frontCoolerDoors": 15,
+  "registers": 3,
+  "segments": 139,
+  "signs": 313,
+  "endcaps": 40,
+  "rooms": 5,
+  "stockItems": 17896,
+  "stockRunsFilled": 47
+ },
+ "countsOk": {
+  "gondolas": true,
+  "islands": true,
+  "backWallSections": true,
+  "leftWallSections": true,
+  "rightCoolerDoors": true,
+  "frontCoolerDoors": true,
+  "registers": true,
+  "endcaps": true,
+  "rooms": true
+ },
+ "dims": {
+  "W": 107.333,
+  "D": 68.5,
+  "BX0": -21.9,
+  "salesSqft": 7263
+ },
+ "dimsOk": true,
+ "roomsOk": true,
+ "partitionOk": true,
+ "overlaps": [],
+ "runLengths": [
+  "G7 E",
+  "G8 W",
+  "Partition face "
+ ],
+ "aisleClear": [
+  4.219,
+  4.219,
+  4.218,
+  4.219,
+  4.219,
+  4.219,
+  4.219,
+  4.218,
+  4.219,
+  4.219,
+  4.219,
+  4.218,
+  4.219
+ ],
+ "g14ToCooler": 4.218,
+ "islandRowClear": 4.22,
+ "aisleOk": true,
+ "emptyRuns": [],
+ "stockCategoryMismatches": [],
+ "stockOk": true,
+ "walk": {
+  "from": [
+   43.25,
+   1.5,
+   0.05
+  ],
+  "to": [
+   43.01427848112456,
+   6.210501030589675,
+   0.05
+  ],
+  "ok": true
+ },
+ "shelfCollision": {
+  "pos": [
+   66.68143818560328,
+   48.804168668939234,
+   0
+  ],
+  "ok": true
+ },
+ "aisleWalk": {
+  "pos": [
+   66.62083901585743,
+   61.86020357044111,
+   -0.05
+  ],
+  "needY": 60,
+  "ok": true
+ },
+ "fov": 81.96788743972533,
+ "near": 0.2,
+ "facing_catfood": "G10 E: 16 ft Cat food",
+ "catfoodOk": true,
+ "stockDoorWalk": {
+  "pos": [
+   -1.6799500711293003,
+   63.1,
+   1.5707963267948966
+  ],
+  "ok": true
+ },
+ "fps_swiftshader_1280x760_low_auto": [
+  3.1,
+  4.3,
+  5.9
+ ],
+ "fps_swiftshader_full_quality": [
+  7.2,
+  9.8
+ ],
+ "consoleErrors": [],
+ "pass": true
+}

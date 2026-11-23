@@ -1,0 +1,6 @@
+Sealed concrete PBR material
+Authored procedurally for Loose Change Depot with Blender 5.2.3.
+No downloaded textures or third-party models are used in this material.
+Baked at 1024x1024; full single-map UV coverage for 107.333 x 68.5 ft.
+Polished roughness bake target: 0.74; runtime PBR roughness factor: 0.54.
+Maps: color.png (sRGB), normal.png (tangent-space, non-color), roughness.png (non-color).

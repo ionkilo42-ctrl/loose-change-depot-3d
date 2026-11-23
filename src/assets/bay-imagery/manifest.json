@@ -1,0 +1,126 @@
+{
+  "version": 2,
+  "presets": {
+    "I6-N-B04-S2": {
+      "url": "/assets/bay-imagery/imported/I6-N-B04-S2-d260dd4aee28-cover.webp",
+      "filename": "I6-N-B04-S2.jpg",
+      "category": "canned vegetables",
+      "width": 3.9,
+      "height": 0.89,
+      "originalWidth": 1025,
+      "originalHeight": 220,
+      "orientation": "landscape",
+      "fit": "cover",
+      "sha256": "d260dd4aee28"
+    },
+    "G1-W-B01-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B01-ALL-aa1af6cc36ea-shelves.webp",
+      "filename": "G1-W-B01-ALL.png",
+      "category": "skin care",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 993,
+      "originalHeight": 1583,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "aa1af6cc36ea",
+      "rails": [
+        0.1377,
+        0.2975,
+        0.4321,
+        0.5932,
+        0.7195,
+        0.8613,
+        0.9656
+      ]
+    },
+    "G1-W-B02-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B01-ALL-aa1af6cc36ea-shelves.webp",
+      "filename": "G1-W-B02-ALL.png",
+      "category": "skin care",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 993,
+      "originalHeight": 1583,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "aa1af6cc36ea",
+      "rails": [
+        0.1377,
+        0.2975,
+        0.4321,
+        0.5932,
+        0.7195,
+        0.8613,
+        0.9656
+      ]
+    },
+    "G1-W-B03-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B03-ALL-34aa1723203e-shelves.webp",
+      "filename": "G1-W-B03-ALL.png",
+      "category": "textured hair",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 996,
+      "originalHeight": 1580,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "34aa1723203e"
+    },
+    "G1-W-B04-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B04-ALL-34aa1723203e-shelves.webp",
+      "filename": "G1-W-B04-ALL.png",
+      "category": "textured hair",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 996,
+      "originalHeight": 1580,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "34aa1723203e"
+    },
+    "G1-W-B05-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B05-ALL-57fa67a5c4ce-shelves.webp",
+      "filename": "G1-W-B05-ALL.png",
+      "category": "hair care",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 996,
+      "originalHeight": 1580,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "57fa67a5c4ce"
+    },
+    "G1-W-B06-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B06-ALL-57fa67a5c4ce-shelves.webp",
+      "filename": "G1-W-B06-ALL.png",
+      "category": "hair care",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 996,
+      "originalHeight": 1580,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "57fa67a5c4ce"
+    },
+    "G1-W-B07-ALL": {
+      "url": "/assets/bay-imagery/imported/G1-W-B07-ALL-57fa67a5c4ce-shelves.webp",
+      "filename": "G1-W-B07-ALL.png",
+      "category": "hair care",
+      "width": 3.9,
+      "height": 5.77,
+      "originalWidth": 996,
+      "originalHeight": 1580,
+      "exifOrientation": "Undefined",
+      "orientation": "portrait",
+      "fit": "shelves",
+      "sha256": "57fa67a5c4ce"
+    }
+  }
+}

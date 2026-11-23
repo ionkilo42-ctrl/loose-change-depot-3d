@@ -1,0 +1,6 @@
+# Loose Change Depot source handoff (copied Oct 28 2026, from /workspace/cashier-3d)
+Fictional brand; store 23073 is only a plan id. The existing simulator is deployed from local release exports. This checkout is the source of truth; make and review changes locally, then follow `docs/LOCAL-FIRST-DEPLOYMENT.md` for a requested release.
+Intentionally NOT included (private): dg-research/ data, raw plan/sticker/shelf photos, src/plan-underlay.jpg, built index.html files.
+Consequences: build.py needs src/plan-underlay.jpg and ../dg-research/layout-23073-v2.json (and other dg-research files) to rebuild; several tests (photo_compare, freezer_wall, audit_merch, brand_check) also read dg-research. Ask Jonathan before supplying those.
+Open at copy time: front_end test fails on soda_in_vestibule_east (src/checkout3d.js edited 15:49, last build 15:33); pylon sign facing (src/exterior3d.js, screens/99-pylon-sign.png) not yet checked. Read PROGRESS-NOTES.md and BATCH-STATUS.md (BATCH-STATUS soda note is outdated).
+Do not edit application code in the hosted Vercel project. Deploy only after the local source, preview, and release artifact have been reviewed and the user has requested that release.

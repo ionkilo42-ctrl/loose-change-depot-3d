@@ -1,0 +1,1 @@
+These files are the Three.js r128 `examples/js/controls/OrbitControls.js` and `TransformControls.js`, served locally by the development editor. They attach their constructors to the existing `THREE` global and match the simulator's bundled Three.js version. The applicable license is in `THREE-JS-LICENSE.txt`.

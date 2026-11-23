@@ -1,0 +1,19 @@
+{
+  "name": "lcd-shared-server",
+  "private": true,
+  "description": "Loose Change Depot server (local Node + Vercel function). sharp re-encodes uploads; Neon + private Vercel Blob in production.",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.0",
+    "@vercel/blob": "2.8.2",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.15"
+  },
+  "overrides": {
+    "zod": "4.6.7"
+  }
+}

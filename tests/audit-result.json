@@ -1,0 +1,10 @@
+{
+ "segments": 215,
+ "fails": [],
+ "cull": {
+  "back wall": NaN,
+  "left wall": NaN,
+  "back wall right": NaN
+ },
+ "errors": []
+}
