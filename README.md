@@ -1,6 +1,48 @@
-# Loose Change Depot
+# South Jersey Free Roam (SJFR)
 
-Loose Change Depot is a browser-based 3D store you can walk through. It is built with [Three.js](https://threejs.org/) and presents a full retail sales floor, an outdoor approach, shelf (bay) images, and tools for exploring and editing the scene.
+**An independent 3D game by Jonathan Killough · South Jersey, New Jersey**
+
+I started with a question from my retail job. Could I build a store you could walk through in a browser and use to learn the layout? That experiment became **Loose Change Depot**. Then I started building the roads outside.
+
+Today, South Jersey Free Roam connects **Westville, Sicklerville and Williamstown** in a drivable world. You can explore on your own, meet up with other players or head back to the store for a round of After Hours.
+
+> **What's in this repository?** This is the original playable Loose Change Depot store build. The regional map and multiplayer modes described below belong to the newer SJFR project. [Run the store locally](#run-locally) or [explore the source](src/).
+
+## Explore South Jersey
+
+| In the current SJFR build | What you can do |
+| --- | --- |
+| Roads and landmarks | Drive between towns, take the Route 42 ramps and look for the recreated exterior of Williamstown Seventh-day Adventist Church. |
+| Solo play | Explore at your own pace or try After Hours in the store. |
+| Multiplayer | Join a shared store, play cooperatively or compete in deathmatch. Sessions support up to 10 players. |
+| Character design | See a custom player avatar modeled after the creator. |
+
+## Building a place people recognize
+
+A familiar drive is a useful playtest. A ramp can look right from above and still feel wrong when you take the turn. I've revisited the Route 42 ramps to fix how they connect, and I'm using the same approach at street level, down to the placement of a sign or a doorway.
+
+**Know the area?** A specific correction helps. Tell me where you were, which direction you were facing and what you expected to see. A sketch or a photo you have permission to share can help explain the difference. Please leave out faces, license plates and private areas.
+
+## From player feedback to a bug report
+
+A report like “my shelf disappeared” raises a useful first question. Did it vanish while you were editing, or only after you reopened a saved draft? Here's an example of how I'd turn that distinction into a test.
+
+| Example report · hypothetical | Details |
+| --- | --- |
+| Summary | A moved fixture returns to its original position after loading a draft. |
+| Steps to reproduce | Open Creative Mode, move one fixture next to a checkout lane, save a new draft, then reopen that draft. |
+| Expected | The fixture stays next to the checkout lane. |
+| Observed in this example | The fixture appears back in its original aisle. |
+| Follow-up | Check whether rotation also resets. Record the browser, build and how often the issue occurs. |
+
+## Loose Change Depot · the original build
+
+The store runs in a browser using [Three.js](https://threejs.org/). Try moving a fixture in Creative Mode, changing the sky or comparing shelf detail from across the aisle and up close.
+
+- [World editor](world/README.md) — controls, fixture placement and versioned drafts
+- [Shelf imagery](BAY-IMAGERY.md) — how photos map onto shelf faces
+- [Rendering performance](src/perf3d.js) — graphics settings and detail levels
+- [Shared server](server/README.md) — accounts, uploads and publishing world edits
 
 ## Features
 
