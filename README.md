@@ -2,15 +2,26 @@
 
 **[▶ Play South Jersey Free Roam in your browser](https://play.loosechangedepot.getlanternline.com/)** · An independent 3D game by Jonathan Killough
 
-[![Player facing the illuminated Depot storefront under the constellation map](docs/sjfr/depot.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=depot)
+[![Loose Change Depot storefront in morning sunlight](docs/sjfr/depot-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=depot)
 
 **Start at Loose Change Depot** by clicking the screenshot above. Choose a player, press **Play**, then select **Depot** in the Travel Atlas. Press **T** to visit another location.
 
-| Deptford Mall | Black Horse Pike · Turnersville | Williamstown SDA |
+| Deptford Mall | Black Horse Pike · Turnersville | Wawa · Delsea Drive |
 | :---: | :---: | :---: |
-| [![Deptford Mall entrance at night](docs/sjfr/deptford-mall.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=deptford-mall) | [![Traffic under a starry sky in Turnersville](docs/sjfr/turnersville.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=turnersville) | [![The TV cart and platform inside the Williamstown sanctuary](docs/sjfr/williamstown-sda.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=williamstown-sda) |
+| [![Daytime view of Deptford Mall](docs/sjfr/deptford-mall-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=deptford-mall) | [![Cars on Black Horse Pike in Turnersville](docs/sjfr/turnersville-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=turnersville) | [![Wawa on Delsea Drive in daylight](docs/sjfr/wawa-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=solo) |
 
-*Captured in the live game. Click any image to open that destination in Explore mode.*
+*Morning in [Solo Free Roam](https://play.loosechangedepot.getlanternline.com/play?mode=solo). Press **V** and choose **Adjust** to change the time. To visit Wawa, open the Travel Atlas with **T** and choose **Wawa**.*
+
+<details>
+<summary>Night drive and Williamstown sanctuary · 4 screenshots</summary>
+
+| Loose Change Depot | Deptford Mall |
+| :---: | :---: |
+| [![Player facing the illuminated Depot storefront under the constellation map](docs/sjfr/depot.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=depot) | [![Deptford Mall entrance at night](docs/sjfr/deptford-mall.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=deptford-mall) |
+| **Black Horse Pike** | **Williamstown SDA** |
+| [![Traffic under a starry sky in Turnersville](docs/sjfr/turnersville.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=turnersville) | [![The TV cart and platform inside the Williamstown sanctuary](docs/sjfr/williamstown-sda.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=williamstown-sda) |
+
+</details>
 
 I started with a question from my retail job. Could I build a store you could walk through in a browser and use to learn the layout? That experiment became **Loose Change Depot**. Then I started building the roads outside.
 
