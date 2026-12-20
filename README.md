@@ -1,6 +1,16 @@
 # South Jersey Free Roam (SJFR)
 
-**An independent 3D game by Jonathan Killough · South Jersey, New Jersey**
+**[▶ Play South Jersey Free Roam in your browser](https://play.loosechangedepot.getlanternline.com/)** · An independent 3D game by Jonathan Killough
+
+[![Player facing the illuminated Depot storefront under the constellation map](docs/sjfr/depot.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=depot)
+
+**Start at Loose Change Depot** by clicking the screenshot above. Choose a player, press **Play**, then select **Depot** in the Travel Atlas. Press **T** to visit another location.
+
+| Deptford Mall | Black Horse Pike · Turnersville | Williamstown SDA |
+| :---: | :---: | :---: |
+| [![Deptford Mall entrance at night](docs/sjfr/deptford-mall.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=deptford-mall) | [![Traffic under a starry sky in Turnersville](docs/sjfr/turnersville.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=turnersville) | [![The TV cart and platform inside the Williamstown sanctuary](docs/sjfr/williamstown-sda.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=williamstown-sda) |
+
+*Captured in the live game. Click any image to open that destination in Explore mode.*
 
 I started with a question from my retail job. Could I build a store you could walk through in a browser and use to learn the layout? That experiment became **Loose Change Depot**. Then I started building the roads outside.
 
