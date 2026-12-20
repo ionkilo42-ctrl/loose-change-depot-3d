@@ -16,6 +16,18 @@
 
 For this view, search **Williamstown SDA** in the Travel Atlas and select **Teleport**. The **Church TV** shortcut takes you inside the sanctuary.
 
+### Driving Route 42
+
+[![Gold Runabout at 55 mph on NJ 42 with the North South Freeway label and GPS visible](docs/sjfr/nj42-freeway.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=solo)
+
+| Behind the wheel · NJ 42 | Northbound exit · NJ 42 to NJ 168 |
+| :---: | :---: |
+| ![Front view of the player driving the gold Runabout in daytime traffic](docs/sjfr/nj42-driver.jpg) | ![Taking the ramp toward Route 168 as traffic continues on the freeway](docs/sjfr/nj42-ramp.jpg) |
+
+In [Solo Free Roam](https://play.loosechangedepot.getlanternline.com/play?mode=solo), press **T**, open **Cars**, choose a parked car and select **Find car**. Press **E** to get in. Open **Travel Atlas** again and search **North South Freeway** under **Explore**. Select **Drive** to follow the route, then steer or brake to take over.
+
+### Around South Jersey
+
 | Deptford Mall | Black Horse Pike · Turnersville | Wawa · Delsea Drive |
 | :---: | :---: | :---: |
 | [![Daytime view of Deptford Mall](docs/sjfr/deptford-mall-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=deptford-mall) | [![Cars on Black Horse Pike in Turnersville](docs/sjfr/turnersville-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=turnersville) | [![Wawa on Delsea Drive in daylight](docs/sjfr/wawa-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=solo) |
