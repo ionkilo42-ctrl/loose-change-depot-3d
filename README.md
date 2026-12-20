@@ -6,6 +6,16 @@
 
 **Start at Loose Change Depot** by clicking the screenshot above. Choose a player, press **Play**, then select **Depot** in the Travel Atlas. Press **T** to visit another location.
 
+| Inside the Depot · Sales floor | Inside the Depot · Home goods aisle |
+| :---: | :---: |
+| [![Shoppers passing the Grab and Go display on the sales floor](docs/sjfr/depot-sales-floor.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=depot) | [![Walking between stocked shelves in the home goods aisle](docs/sjfr/depot-aisle.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=depot) |
+
+**Williamstown Seventh-day Adventist Church · Afternoon**
+
+[![Afternoon sunlight on the brick façade, circular window and covered entrance in Williamstown](docs/sjfr/williamstown-exterior.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=williamstown-sda)
+
+For this view, search **Williamstown SDA** in the Travel Atlas and select **Teleport**. The **Church TV** shortcut takes you inside the sanctuary.
+
 | Deptford Mall | Black Horse Pike · Turnersville | Wawa · Delsea Drive |
 | :---: | :---: | :---: |
 | [![Daytime view of Deptford Mall](docs/sjfr/deptford-mall-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=deptford-mall) | [![Cars on Black Horse Pike in Turnersville](docs/sjfr/turnersville-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=explore&place=turnersville) | [![Wawa on Delsea Drive in daylight](docs/sjfr/wawa-day.jpg)](https://play.loosechangedepot.getlanternline.com/play?mode=solo) |
